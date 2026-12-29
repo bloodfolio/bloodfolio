@@ -66,13 +66,14 @@ test('topic discovery runs the Blood checks and stages only a review branch',asy
     }
     if (path.startsWith('search/')) return search([app])
     if (path.endsWith('/commits/main')) return {sha:'mainSHA'}
+    if (path.includes('/contents/listings?')) return []
     if (path.includes('/contents/')) return {...blob('{}'),sha:'registrySHA'}
     if (path.endsWith('/8')) return created
     if (path.includes('/issues?') || path.endsWith('/comments')) return [[]]
     return source(path)
   }
   await discover(repo,{},request,true)
-  assert.deepEqual(calls.map(call=>call[0].split('/').pop()),['issues','refs','auto-projects.json','comments'])
+  assert.deepEqual(calls.map(call=>call[0].split('/').pop()),['issues','refs','team~app.json','comments'])
   assert.ok(calls[2].some(arg=>arg.startsWith('branch=submission/issue-8-')))
   assert.match(calls[3].at(-1),/Create a pull request/)
 })

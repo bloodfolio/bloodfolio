@@ -51,13 +51,14 @@ test('a single repository link is enough; GitHub topics take priority',async()=>
   assert.equal((await review(form,[],p=>p==='repos/Team/App'?{...info,description:'Command-line tool'}:get(p))).category,'Tools')
 })
 const issue = {number:42,body,state:'open'}
-async function simulate({text=body, conflict=false, edited=false}={}) {
+async function simulate({text=body, conflict=false, edited=false,files=[]}={}) {
   const writes = []
   const request = (path,...args)=>{
     if (args[0]==='-X') {
       if (args[1]==='PUT' && conflict) throw Error('Conflict')
       writes.push({path,args})
     } else if (path.endsWith('/commits/main')) return {sha:'mainSHA'}
+    else if (path.includes('/contents/listings?')) return files
     else if (path.includes('/contents/')) return {...blob('{}'),sha:'original'}
     else if (path.endsWith('/comments')) return [[]]
     else if (path.endsWith('/42')) return {...issue,body:edited?'changed':text}
@@ -71,14 +72,16 @@ test('prepares a review branch and leaves the issue open with a PR link',async()
   assert.deepEqual(writes.map(w=>w.args[1]),['POST','PUT','POST'])
   assert.ok(writes[0].path.endsWith('/git/refs'))
   const branch = writes[0].args.find(arg=>arg.startsWith('ref=refs/heads/submission/issue-42-')).slice(15)
-  assert.ok(writes[1].path.endsWith('/contents/auto-projects.json'))
+  assert.ok(writes[1].path.endsWith('/contents/listings/team~app.json'))
   assert.ok(writes[1].args.includes(`branch=${branch}`))
-  assert.ok(writes[1].args.includes('sha=original'))
+  assert.ok(!writes[1].args.some(arg=>arg.startsWith('sha=')))
   const data = writes[1].args.find(arg=>arg.startsWith('content=')).slice(8)
   assert.deepEqual(JSON.parse(Buffer.from(data,'base64')),{'Team/App':{category:'Tools',id:'repo42'}})
   assert.ok(writes[2].args.some(arg=>arg.includes(`/compare/main...${branch}?expand=1`)))
 })
 test('handles edits, write conflicts and rejections',async()=>{
+  const duplicate = await simulate({files:[{name:'team~app.json'}]})
+  assert.deepEqual(duplicate.map(w=>w.args[1]),['POST','PATCH'])
   assert.deepEqual(await simulate({edited:true}),[])
   assert.deepEqual((await simulate({conflict:true})).map(w=>w.args[1]),['POST','POST'])
   const rejected = await simulate({text:body.replace('github.com','example.org')})

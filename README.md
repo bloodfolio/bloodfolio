@@ -93,7 +93,7 @@ Embedded file previews may block GitHub artwork; a monogram appears when a logo 
 
 | Source | Responsibility |
 | --- | --- |
-| `projects.json`, `auto-projects.json` | Curated and reviewed submissions |
+| `projects.json`, `listings/` | Curated projects and one file per reviewed submission so independent proposals can merge in any order |
 | `scripts/discover.mjs`, `scripts/submission.mjs` | Topic discovery, validation and review branches |
 | `sync.ps1` | Fetch GitHub metadata and update daily star totals |
 | `main.blood` | Classify activity, assemble the static page and publish assets |
