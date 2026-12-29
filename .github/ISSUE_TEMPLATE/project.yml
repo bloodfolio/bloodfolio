@@ -1,0 +1,23 @@
+name: Submit a Blood project
+description: Suggest a public repository for the directory. A maintainer reviews each submission.
+title: "Project: "
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Public GitHub repository
+      placeholder: https://github.com/owner/project
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Category
+      placeholder: Developer tools
+  - type: textarea
+    id: details
+    attributes:
+      label: How does the project use Blood?
+      description: Include a link to the Blood source or package and an optional demo.
+    validations:
+      required: true

@@ -1,0 +1,48 @@
+namespace bloodfolio
+
+priv fn activity(days: u64, archived: bool) -> str {
+    if archived { "Archived" }
+    else if days < 7 { "Active" }
+    else if days < 31 { "Recent" }
+    else if days < 91 { "Quiet" }
+    else { "Dormant" }
+}
+
+@derive(std.Json)
+priv struct Project {
+    repo: str
+    category: str
+    description: str
+    stars: u64
+    issues: u64
+    enabled: bool
+    commit: str
+    release: str
+    published: str
+    days: u64
+    archived: bool
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let snapshot = std.sys.Fs.read_text("snapshot.json")?
+        let projects = std.json.decode<Vec<Project>>(snapshot)?
+        let rows: Vec<str> = []
+        for project in projects {
+            let data = std.json.encode(project).replace("<", "\\u003c")
+            let status = activity(project.days, project.archived)
+            rows.push("{\"status\":\"$status\",\"project\":$data}")
+        }
+        let page = std.sys.Fs.read_text("template.html")?
+        std.sys.Fs.make_dir_all("dist")?
+        std.sys.write_text("dist/index.html", page.replace("/*PROJECTS*/", std.text.join(rows, ",")))?
+    }
+}
+
+test "activity boundaries" {
+    assert activity(0, true) == "Archived"
+    assert activity(6, false) == "Active"
+    assert activity(7, false) == "Recent"
+    assert activity(31, false) == "Quiet"
+    assert activity(91, false) == "Dormant"
+}

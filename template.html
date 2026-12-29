@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloodFolio — Projects built with Blood</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:min(1120px,92%);background:#101012;color:#f7f5f4;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+header,footer,nav,section{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:22px 0;border-bottom:1px solid #303035}
+strong{display:flex;align-items:center;gap:9px;font-size:22px;letter-spacing:-1px}
+nav,footer,input,select,td,th,small{font:14px/1.55 Consolas,monospace}
+nav{gap:24px}
+.submit{background:#fa4357;color:#15080b;padding:10px 16px;border-radius:7px;font-weight:bold}
+section{padding:46px 0 40px;position:relative}
+h1{font-size:clamp(36px,5vw,66px);letter-spacing:-.065em;line-height:1.08;margin:0 0 14px}
+p,small,th,footer{color:#aaaab4}
+p{margin:0;max-width:540px;font-size:17px}
+#pulse{width:37%;height:auto}
+form{display:flex;gap:10px;margin-bottom:22px}
+input,select{border:1px solid #38383e;border-radius:7px;background:#19191d;padding:11px 14px;min-width:0}
+input{flex:1}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:20px 10px;border-bottom:1px solid #303035}
+th{padding-block:10px}
+td:first-child{width:42%;padding-left:0}
+td:last-child,th:last-child{text-align:right}
+tr:hover td{background:#18181c}
+b{font:600 19px system-ui;letter-spacing:-.5px}
+small{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+td p{font:14px/1.5 system-ui;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+td span{color:#ff7585}
+.Active{color:#71dcb3}
+footer{padding:28px 0;flex-wrap:wrap}
+@media(max-width:780px){
+ #pulse,thead,nav>a:first-child{display:none}
+ section{padding:34px 0}
+ form{flex-wrap:wrap}input{flex-basis:100%}select{flex:1;padding:10px 6px}
+ table,tbody{display:block}
+ tr{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #38383e;padding:22px 0}
+ td,td:last-child{padding:0;border:0;text-align:left;overflow-wrap:anywhere}
+ td:first-child{grid-column:1/-1;width:auto}
+ td[data-label]:before{content:attr(data-label);display:block;color:#aaaab4;font-size:12px}
+ .submit{font-size:12px;padding:9px}
+}
+</style>
+<header>
+ <strong><svg width="25" height="32" viewBox="0 0 25 32" aria-hidden="true"><path fill="#fa4357" d="M12 0C9 8 0 14 0 20a12 12 0 0 0 24 0C24 14 15 8 12 0"/><path stroke="#101012" stroke-width="2" fill="none" d="M0 21h7l3-5 4 9 3-5h8"/></svg>BloodFolio</strong>
+ <nav><a href="https://github.com/bloodfolio/bloodfolio">GitHub ↗</a>
+ <a class="submit" href="https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml">+ Submit project</a></nav>
+</header>
+<main>
+ <section>
+  <div><h1>Built with Blood</h1><p>Explore community projects and track their latest commits, releases and open issues on GitHub.</p></div>
+  <svg id="pulse" viewBox="0 0 400 130" aria-hidden="true">
+   <defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#60323b"/></pattern></defs>
+   <path fill="url(#dots)" d="M0 0h400v130H0z"/>
+   <path fill="none" stroke="#fa4357" stroke-width="3" stroke-linejoin="round" d="M0 75H55l10-12 12 12h42l9 12 14-72 13 100 11-40h30q14-28 28 0h55l8-12 9 12h18l9 12 11-61 12 80 11-31h31"/>
+   <circle cx="388" cy="75" r="5" fill="#fa4357"/>
+  </svg>
+ </section>
+ <form onsubmit="return false">
+  <input type="search" id="search" placeholder="Search projects or developers" aria-label="Search projects or developers">
+  <select id="category" aria-label="Category"><option value="">All categories</option></select>
+  <select id="sort" aria-label="Sort projects"><option>Latest commit</option><option>Most stars</option><option>Most issues</option></select>
+ </form>
+ <table>
+  <thead><tr><th>Project</th><th>Last commit</th><th>Latest release</th><th>Stars</th><th>Open issues</th></tr></thead>
+  <tbody></tbody>
+ </table>
+ <p id="empty" hidden>No matches. Try a different name or category.</p>
+</main>
+<footer><span id="count" aria-live="polite"></span><a href="https://github.com/bloodfolio/bloodfolio#activity">How activity is measured ↗</a></footer>
+<script>
+const entries = [/*PROJECTS*/]
+const $ = selector => document.querySelector(selector)
+const category = $('#category')
+for (const label of [...new Set(entries.map(e => e.project.category))].sort()) category.add(new Option(label))
+const date = value => new Date(value).toISOString().slice(0,10)
+function render() {
+ const term = $('#search').value.trim().toLowerCase()
+ const list = entries.filter(({project:p}) => (!category.value || p.category === category.value)
+   && `${p.repo} ${p.description}`.toLowerCase().includes(term))
+ const sort = $('#sort').selectedIndex
+ list.sort(({project:a},{project:b}) => sort === 1 ? b.stars-a.stars : sort === 2 ? b.issues-a.issues : Date.parse(b.commit)-Date.parse(a.commit))
+ $('tbody').replaceChildren()
+ for (const {project:p,status} of list) {
+   const row = $('tbody').insertRow()
+   const url = 'https://github.com/'+p.repo
+   function cell(label, text, path) {
+     const td = row.insertCell()
+     if (label) td.dataset.label = label
+     const content = td.appendChild(document.createElement(path === undefined ? 'div' : 'a'))
+     if (path !== undefined) content.href = url+path
+     content.textContent = text
+     return td
+   }
+   const name = cell('', '', '')
+   name.firstChild.appendChild(document.createElement('b')).textContent = p.repo.split('/')[1]+' ↗'
+   name.appendChild(document.createElement('small')).textContent = '@'+p.repo.split('/')[0]+' · '+p.category
+   name.appendChild(document.createElement('p')).textContent = p.description
+   const commit = cell('Last commit', date(p.commit), '/commits')
+   commit.title = new Date(p.commit).toUTCString()
+   const state = commit.appendChild(document.createElement('span'))
+   state.className = status
+   state.textContent = '● '+status
+   const release = cell('Latest release', p.release || '—', '/releases')
+   if (p.published) release.appendChild(document.createElement('small')).textContent = date(p.published)
+   cell('Stars', p.stars.toLocaleString('en-US'), '/stargazers')
+   cell('Open issues', p.enabled ? p.issues.toLocaleString('en-US') : 'Off', p.enabled ? '/issues' : undefined)
+ }
+ $('#empty').hidden = list.length > 0
+ $('#count').textContent = `${list.length} of ${entries.length} projects · Dates in UTC`
+}
+$('form').oninput = render
+render()
+</script>
+</html>
