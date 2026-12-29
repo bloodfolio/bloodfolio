@@ -16,7 +16,7 @@ Select a project to view the latest commit message, issue counts, license and li
 The `logos` map in `template.html` points to reviewed icon paths in public GitHub repositories.
 Browsers load them directly from `raw.githubusercontent.com` with lazy loading and no referrer.
 Choose a small SVG or PNG. Missing artwork falls back to the project's initial.
-The animated header is decorative. Pause it with the adjacent button or enable reduced motion.
+The decorative header respects reduced motion. Choose grid or list view; the browser remembers your preference.
 GitHub Actions requests an hourly refresh;
 if a build fails, the previous snapshot stays online.
 

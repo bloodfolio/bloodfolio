@@ -12,7 +12,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
 header,footer,nav,section{display:flex;align-items:center;justify-content:space-between;gap:16px}
 header{padding:22px 0;border-bottom:1px solid #303035}
 strong{display:flex;align-items:center;gap:9px;font-size:22px;letter-spacing:-1px}
-nav,footer,input,select,small{font:14px/1.55 Consolas,monospace}
+nav,footer,small{font:14px/1.55 Consolas,monospace}
 nav{gap:24px}
 .submit{background:#fa4357;color:#15080b;padding:10px 16px;border-radius:7px;font-weight:bold}
 section{padding:46px 0 40px;position:relative}
@@ -34,18 +34,32 @@ p{margin:0;max-width:540px;font-size:17px}
  #drop{animation:beat 4s ease-in-out infinite}
 }
 @media(prefers-reduced-motion:reduce){.trail,.spark{display:none}}
-body.paused :is(#drop,.trail,.spark){animation-play-state:paused}
-#motion{position:absolute;right:0;bottom:20px;display:grid;place-items:center;background:#19191d;color:#c1bec5;border:1px solid #38383e;border-radius:50%;width:32px;height:32px;cursor:pointer}
-#motion:hover{color:white;border-color:#ff5268}
-#motion[aria-pressed=true] path{d:path("M5 3L14 9L5 15Z")}
-@media(prefers-reduced-motion:reduce){#motion{display:none}}
 .submit:hover{background:#ff6577;text-decoration:none}
 :focus-visible{outline:2px solid #ff7585;outline-offset:3px}
-form{display:flex;gap:10px;margin-bottom:22px}
-input,select{border:1px solid #38383e;border-radius:7px;background:#19191d;padding:11px 14px;min-width:0}
+form{display:grid;grid-template-columns:1fr 174px 194px auto;gap:10px;margin-bottom:22px}
+input,summary,#views{border:1px solid #36363e;border-radius:10px;background:#19191d;padding:0 15px;min-width:0;height:46px;font:500 14px system-ui}
+input::placeholder{color:#9999a6}
+input:focus,details[open] summary{border-color:#ed6578;outline:none;box-shadow:0 0 0 3px #ff44551a}
+details{position:relative;min-width:0}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+summary::after{content:"";width:7px;height:7px;border:solid #bdbdc8;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);flex:none;margin-right:2px}
+details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+summary:hover,input:hover{border-color:#595963}
+details div{position:absolute;z-index:3;top:calc(100% + 8px);right:0;min-width:max(100%,200px);max-height:min(340px,48vh);overflow:auto;padding:5px;background:#202025;border:1px solid #414149;border-radius:12px;box-shadow:0 16px 44px #0009;scrollbar-width:thin}
+details button,#views button{border:0;background:none;border-radius:7px;color:#ceced7;font:500 14px system-ui}
+details button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:12px}
+details button:is(:hover,:focus-visible),#views button:hover{background:#303037;color:white}
+details button[aria-pressed=true]{background:#41252e;color:#ff96a3}
+details button[aria-pressed=true]::after{content:"✓"}
+#views{display:flex;gap:3px;padding:4px}
+#views button{display:grid;place-items:center;width:38px;color:#a0a0ac}
+#views button[aria-pressed=true]{background:#38383f;color:white;box-shadow:0 1px 4px #0004}
+#views svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
 input{flex:1;padding-left:42px;background:#19191d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23a7a7b0' stroke-width='1.7'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") 14px center no-repeat}
 #projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
-article{background:#18181c;border:1px solid #323238;border-radius:14px;padding:20px;min-width:0;display:flex;flex-direction:column;position:relative}
+article{background:linear-gradient(140deg,#1c1c21,#161619);border:1px solid #323238;border-radius:14px;padding:20px;min-width:0;display:flex;flex-direction:column;position:relative;transition:border-color .16s}
 article:hover,article:focus-within{border-color:#72505a;background:#1c1b20}
 .identity,.activity,.metadata,.project{display:flex;align-items:center;gap:12px}
 .identity,.activity{justify-content:space-between}
@@ -62,13 +76,13 @@ article:hover,article:focus-within{border-color:#72505a;background:#1c1b20}
 .avatar.wide{width:62px;padding:0 4px}
 .avatar.wide img{height:38px}
 .avatar svg{width:27px}
-.state{font:12px Consolas,monospace;color:#c3c3ce;white-space:nowrap}
+.state{font:12px Consolas,monospace;color:#c3c3ce;white-space:nowrap;padding:4px 8px;border-radius:6px;background:#ffffff08}
 .state::before{content:"";display:inline-block;width:6px;height:6px;border-radius:100%;background:currentColor;margin-right:6px;vertical-align:2px}
 article p{font-size:14px;line-height:1.55;color:#c2c1ca;margin:18px 0;min-height:3.1em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .activity{margin-top:auto;font:13px/1.55 Consolas,monospace}
 .activity a,.metadata a{position:relative}
 .activity a:hover,.metadata a:hover{color:#ff8595}
-.activity .chart{width:42%;gap:3px;pointer-events:none}
+.activity .chart{width:42%;gap:3px;pointer-events:none;mask-image:linear-gradient(90deg,#0008,#000)}
 .activity i{flex:1}
 .metadata{padding-top:15px;margin-top:16px;border-top:1px solid #313136;font:13px/1.5 Consolas,monospace;color:#c1c1cb;gap:15px}
 .metadata a{display:inline-flex;align-items:center;gap:5px;min-width:0}
@@ -94,22 +108,64 @@ dialog dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px}
 dd{text-align:right;margin:0}
 dt{color:#aaaab4}
 #sync{margin-top:16px;font-size:13px}
+#range{margin:-6px 0 16px;font:13px/1.5 system-ui;color:#aaaab4}
+.activity time{display:block;color:#b4b4be;font-size:12px}
+.activity .chart{margin:0}
+.volume{text-align:right;width:39%;font-size:12px}
+.volume .chart{width:100%}
 small{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
-.Active{color:#71dcb3}
+.Active{color:#71dcb3;background:#4be5a510}
+#projects.list{grid-template-columns:1fr;gap:0;border:1px solid #323238;border-radius:13px}
+.list article{border:0;border-radius:0;background:#17171b;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,24%) minmax(250px,26%);gap:5px 32px;align-items:center}
+.list article:first-child{border-radius:12px 12px 0 0}
+.list article:last-child{border-radius:0 0 12px 12px}
+.list article+article{border-top:1px solid #303037}
+.list article:hover,.list article:focus-within{background:#202025}
+.list article p{grid-column:1;margin:0 0 0 58px;min-height:0;display:block;white-space:nowrap;text-overflow:ellipsis}
+.list .activity,.list .metadata{grid-row:1/3;margin:0;padding:0;border:0}
+.list .activity{grid-column:2}
+.list .metadata{grid-column:3}
+.list .metadata .stars{min-width:65px}
+.list .project b{font-size:17px}
+.list .avatar,.list .avatar img{height:40px}
+.list .avatar{width:46px}
+.list .avatar.wide img{height:28px}
+@media(max-width:980px){
+ .list article{grid-template-columns:minmax(0,1fr) minmax(250px,36%);gap:10px 24px}
+ .list .activity{grid-row:1}
+ .list .metadata{grid-column:2;grid-row:2}
+ .list article p{margin:0}
+}
 footer{padding:28px 0;flex-wrap:wrap}
 @media(max-width:780px){
  header nav>a:first-child{display:none}
  section{padding:32px 0 18px;display:block}
  #pulse{display:block;width:min(100%,420px);margin:12px auto 0}
- #motion{bottom:16px}
  strong{font-size:20px;gap:6px}
- form{flex-wrap:wrap}input{flex-basis:100%}select{flex:1;padding:10px 6px}
+ form{display:flex;flex-wrap:wrap;gap:8px}
+ input{flex:1 1 calc(100% - 100px)}
+ #views{order:1}
+ details{order:2;flex:1 1 45%}
+ #category div{left:0;right:auto}
+ summary{padding:0 12px;font-size:13px;gap:6px}
  article{padding:16px}
  .metadata{gap:10px}
  .project{gap:9px}
  .project b{font-size:18px}
  input{font-size:16px}
  .submit{font-size:12px;padding:9px}
+}
+@media(max-width:660px){
+ input{padding-right:6px}
+ .list article{grid-template-columns:1fr;gap:9px;padding:13px}
+ .list .activity,.list .metadata{grid-column:1;grid-row:auto}
+ .list .activity a{font-size:12px}
+ .list .activity .chart{height:18px;gap:2px}
+ .list article p{display:none}
+ .list .metadata{font-size:12px}
+ .list .avatar,.list .avatar img{width:35px;height:35px}
+ .list .project small{font-size:11px}
+ .state{font-size:11px}
 }
 </style>
 <header>
@@ -138,15 +194,17 @@ footer{padding:28px 0;flex-wrap:wrap}
    <use class="trail" href="#wave" stroke="#ffabb1" stroke-width="2.6"/>
    <use class="spark" href="#wave" stroke="#fff" stroke-width="6"/>
   </svg>
-  <button id="motion" type="button" aria-label="Pause animations" aria-pressed="false" title="Pause animations">
-   <svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 3h3v12H4zM11 3h3v12h-3z"/></svg>
-  </button>
  </section>
  <form onsubmit="return false">
-  <input type="search" id="search" placeholder="Search projects or authors" aria-label="Search projects or authors">
-  <select id="category" aria-label="Category"><option value="">All categories</option></select>
-  <select id="sort" aria-label="Sort projects"><option>Latest commit</option><option>Most stars</option><option>Most issues</option><option>Most commits · 14d</option></select>
- </form>
+  <input type="search" id="search" placeholder="Search projects…" aria-label="Search projects or authors">
+  <details id="category" name="filters"><summary><span>All categories</span></summary><div role="group" aria-label="Category"></div></details>
+  <details id="sort" name="filters"><summary><span>Latest commit</span></summary><div role="group" aria-label="Sort by"></div></details>
+  <div id="views" role="group" aria-label="Project layout">
+   <button type="button" aria-label="Grid view" title="Grid view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+   <button type="button" aria-label="List view" title="List view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg></button>
+  </div>
+  </form>
+ <p id="range"></p>
  <div id="projects"></div>
  <template id="card">
   <article>
@@ -158,7 +216,7 @@ footer{padding:28px 0;flex-wrap:wrap}
     <span class="state"></span>
    </div>
    <p></p>
-   <div class="activity"><a><span></span><small></small></a></div>
+   <div class="activity"><a><span></span><time></time></a><div class="volume"><small></small></div></div>
    <div class="metadata">
     <a class="stars"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z"/></svg></a>
     <a class="issues"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></a>
@@ -195,15 +253,54 @@ const names = {
 }
 const titleFor = repo => names[repo.split('/')[1]] || repo.split('/')[1]
 const $ = selector => document.querySelector(selector)
-$('#motion').onclick = function () {
- const paused = document.body.classList.toggle('paused')
- this.setAttribute('aria-pressed', String(paused))
- this.title = paused ? 'Resume animations' : 'Pause animations'
- this.setAttribute('aria-label', this.title)
+const views = [...document.querySelectorAll('#views button')]
+function setView(list) {
+ $('#projects').classList.toggle('list',list)
+ views.forEach((button,i)=>button.setAttribute('aria-pressed',String(list===(i===1))))
 }
-const category = $('#category')
-for (const label of [...new Set(entries.map(e => e.project.category))].sort()) category.add(new Option(label))
+try { setView(localStorage.getItem('layout')==='list') } catch {}
+views.forEach((button,i)=>button.onclick=()=>{
+ setView(i===1)
+ try { localStorage.setItem('layout',i===1?'list':'grid') } catch {}
+})
+function menu(selector, labels) {
+ const root = $(selector)
+ const trigger = root.querySelector('summary')
+ const options = labels.map((label,i)=>{
+   const option = document.createElement('button')
+   option.type = 'button'
+   option.textContent = label
+   option.setAttribute('aria-pressed',String(i===0))
+   option.onclick = ()=>{
+     options.forEach(item=>item.setAttribute('aria-pressed',String(item===option)))
+     trigger.querySelector('span').textContent = label
+     root.open = false
+     trigger.focus()
+     render()
+   }
+   root.querySelector('div').append(option)
+   return option
+ })
+ const selected = ()=>options.findIndex(item=>item.getAttribute('aria-pressed')==='true')
+ root.onkeydown = e=>{
+   if (e.key==='Escape') { root.open=false; trigger.focus(); return }
+   if (!['ArrowDown','ArrowUp','Home','End'].includes(e.key)) return
+   e.preventDefault()
+   root.open = true
+   const index = options.indexOf(e.target)
+   const next = index<0 ? selected() : index+(e.key==='ArrowDown'?1:-1)
+   options[e.key==='Home'?0:e.key==='End'?options.length-1:(next+options.length)%options.length].focus()
+ }
+ root.onfocusout = e=>{if (e.relatedTarget && !root.contains(e.relatedTarget)) root.open=false}
+ document.addEventListener('pointerdown',e=>{if(!root.contains(e.target)) root.open=false})
+ return selected
+}
+const categories = ['All categories',...new Set(entries.map(e=>e.project.category).sort())]
+const categoryIndex = menu('#category',categories)
+const sortIndex = menu('#sort',['Latest commit','Most stars','Most issues','Most commits'])
 const date = value => new Date(value).toISOString().slice(0,10)
+const day = value => new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+const timestamp = value => `${day(value)}, ${date(value).slice(0,4)} · ${new Date(value).toISOString().slice(11,16)}`
 const relative = value => {
  const minutes = Math.max(0,Math.floor((Date.now()-Date.parse(value))/60000))
  if (minutes < 1) return 'just now'
@@ -214,7 +311,8 @@ const relative = value => {
 const total = p => p.daily.reduce((a,b)=>a+b,0)
 if (entries.length) {
  const synced = entries[0].project.synced
- $('#sync').textContent = `${entries.length} projects · Synced ${relative(synced)} · Hourly updates`
+ $('#sync').textContent = `${entries.length} projects · Synced ${timestamp(synced)} UTC`
+ $('#range').textContent = `Commit charts: ${day(Date.parse(synced)-13*86400000)} – ${day(synced)} (14 days) · All times UTC`
  $('#sync').title = new Date(synced).toUTCString()
 }
 function chart(p) {
@@ -233,13 +331,14 @@ function details(p,url) {
  $('#title').textContent = titleFor(p.repo)
  $('#owner').textContent = `@${p.repo.split('/')[0]} · ${p.category}`
  $('#description').textContent = p.description
- $('#history').textContent = `${total(p)} commits in 14 days · default branch`
+ $('#history').textContent = `${total(p).toLocaleString('en-US')} ${total(p)===1?'commit':'commits'} in 14 days · default branch`
  $('#bars').replaceChildren(chart(p))
  $('#message').textContent = `Latest commit · ${relative(p.commit)} — ${p.message}`
  const stats = $('dl')
  stats.replaceChildren()
  for(const [key,value] of Object.entries({
-   'Last commit':date(p.commit),'Latest release':p.release || 'None published',
+   'Last commit (UTC)':timestamp(p.commit),'Latest release':p.release || 'None published',
+   ...(p.published ? {'Published (UTC)':timestamp(p.published)} : {}),
    'Open issues':p.enabled?p.issues:'Off','Closed issues':p.enabled?p.closed:'Off',
    'Open pull requests':p.pulls,'Forks':p.forks,'Stars':p.stars,
    'License':p.license && p.license!=='NOASSERTION'?p.license:'See repository'
@@ -259,9 +358,10 @@ function details(p,url) {
 }
 function render() {
  const term = $('#search').value.trim().toLowerCase()
- const list = entries.filter(({project:p}) => (!category.value || p.category === category.value)
+ const category = categoryIndex()
+ const list = entries.filter(({project:p}) => (!category || p.category === categories[category])
    && `${p.repo} ${titleFor(p.repo)} ${p.description} ${p.category}`.toLowerCase().includes(term))
- const sort = $('#sort').selectedIndex
+ const sort = sortIndex()
  list.sort(({project:a},{project:b}) => sort === 1 ? b.stars-a.stars : sort === 2 ? b.issues-a.issues : sort===3 ? total(b)-total(a) : Date.parse(b.commit)-Date.parse(a.commit))
  $('#projects').replaceChildren()
  for (const {project:p,status} of list) {
@@ -294,12 +394,14 @@ function render() {
    find('p').textContent = p.description
    find('.state').classList.add(status)
    find('.state').textContent = status
-   find('.activity').append(chart(p))
+   find('.volume').prepend(chart(p))
    const commit = find('.activity a')
    commit.href = url+'/commits'
    commit.title = new Date(p.commit).toUTCString()
-   find('.activity span').textContent = 'Commit '+relative(p.commit)
-   find('.activity small').textContent = `${total(p).toLocaleString('en-US')} commits · 14d`
+   find('.activity span').textContent = 'Last commit'
+   find('time').dateTime = p.commit
+   find('time').textContent = timestamp(p.commit)
+   find('.volume small').textContent = `${total(p).toLocaleString('en-US')} ${total(p)===1?'commit':'commits'}`
    find('.stars').href = url+'/stargazers'
    find('.stars').append(p.stars.toLocaleString('en-US'))
    find('.stars').setAttribute('aria-label',`${p.stars} stars`)
@@ -313,7 +415,7 @@ function render() {
  $('#empty').hidden = list.length > 0
  $('#count').textContent = `${list.length} of ${entries.length} projects · Dates in UTC`
 }
-$('form').oninput = render
+$('#search').oninput = render
 render()
 </script>
 </html>
