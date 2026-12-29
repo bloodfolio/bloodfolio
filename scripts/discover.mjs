@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { registry } from './registry.mjs'
 import { pathToFileURL } from 'node:url'
 import { api, processIssue, review } from './submission.mjs'
 
@@ -92,10 +92,9 @@ export async function discover(repository, registry, request, publish = false) {
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const registry = Object.assign({}, ...['projects.json','auto-projects.json'].map(file=>JSON.parse(readFileSync(file,'utf8'))))
   const publish = process.argv.includes('--publish')
   if (publish && (!process.env.GITHUB_ACTIONS || process.env.GITHUB_REF!=='refs/heads/main')) {
     throw Error('Publishing requires GitHub Actions on main.')
   }
-  await discover(process.env.GITHUB_REPOSITORY || 'bloodfolio/bloodfolio',registry,api,publish)
+  await discover(process.env.GITHUB_REPOSITORY || 'bloodfolio/bloodfolio',registry(),api,publish)
 }

@@ -79,22 +79,23 @@ export function api(path, ...args) {
 export async function processIssue(issue, repository, request) {
   const base = `repos/${repository}`
   const url = `${base}/issues/${issue.number}`
-  const registry = `${base}/contents/auto-projects.json`
   let result
   try {
     const {sha} = request(`${base}/commits/main`)
     const curated = JSON.parse(decode(request(`${base}/contents/projects.json?ref=${sha}`)))
-    const file = request(`${registry}?ref=${sha}`)
-    const projects = JSON.parse(decode(file))
-    result = await review(issue.body, [...Object.keys(curated), ...Object.keys(projects)], request)
+    const files = request(`${base}/contents/listings?ref=${sha}`)
+    if (files.length>=1000) throw Error('Listing directory requires pagination')
+    const names = files.filter(f=>f.name.endsWith('.json')).map(f=>f.name.slice(0,-5).replace('~','/'))
+    result = await review(issue.body, [...Object.keys(curated), ...names], request)
     const current = request(url)
     if (current.state!=='open' || current.body!==issue.body) return
     if (result.decision==='candidate') {
       const branch = `submission/issue-${issue.number}-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`
       request(`${base}/git/refs`, '-X','POST','-f',`ref=refs/heads/${branch}`,'-f',`sha=${sha}`)
-      projects[result.name] = {category:result.category, id:result.id}
+      const registry = `${base}/contents/listings/${result.name.toLowerCase().replace('/','~')}.json`
+      const projects = {[result.name]:{category:result.category, id:result.id}}
       const content = Buffer.from(JSON.stringify(projects,null,2)+'\n').toString('base64')
-      request(registry, '-X','PUT','-f',`branch=${branch}`,'-f',`sha=${file.sha}`,'-f',`content=${content}`,
+      request(registry, '-X','PUT','-f',`branch=${branch}`,'-f',`content=${content}`,
         '-f',`message=List ${result.name} from submission #${issue.number}`)
       const query = new URLSearchParams({
         expand:'1', title:`List ${result.name}`,

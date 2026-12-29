@@ -1,7 +1,14 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $projects = Get-Content projects.json -Raw | ConvertFrom-Json -AsHashtable
-$automatic = Get-Content auto-projects.json -Raw | ConvertFrom-Json -AsHashtable
+$automatic = @{}
+foreach ($file in Get-ChildItem listings -Filter '*.json' -File) {
+    $entry = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json -AsHashtable
+    $name = $file.BaseName.Replace('~','/')
+    if ($entry.Count -ne 1 -or $name -notin $entry.Keys) { throw "Invalid listing: $file" }
+    $key = @($entry.Keys)[0]
+    $automatic[$key] = $entry[$key]
+}
 $curated = @($projects.Keys)
 foreach ($key in $automatic.Keys) {
     if ($key -notin $curated) { $projects[$key] = $automatic[$key].category }
@@ -31,7 +38,7 @@ foreach ($key in @($history.Keys)) {
 $baseline = $history.Keys | Where-Object { $_ -lt $today } | Sort-Object | Select-Object -First 1
 if (!$history.Contains($today)) { $history[$today] = @{} }
 $added = @{}
-git log --reverse --format='%ct' -p -- projects.json auto-projects.json | ForEach-Object {
+git log --reverse --format='%ct' -p -- projects.json auto-projects.json listings/ | ForEach-Object {
     if ($_ -match '^\d+$') { $stamp = [long]$_ }
     elseif ($_ -match '^\+\s*"([^"]+/[^"]+)"\s*:' -and !$added.ContainsKey($Matches[1])) {
         $added[$Matches[1]] = $stamp

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 
-const projects = {...JSON.parse(readFileSync('auto-projects.json','utf8')), ...JSON.parse(readFileSync('projects.json','utf8'))}
+import { registry } from './registry.mjs'
+const projects = registry()
 const app = readFileSync('ui/projects.js','utf8')
 const logos = [...app.matchAll(/^ '([^']+\/[^']+)': '([^']+\.(?:png|svg|webp))'/gm)]
 if (!logos.length) throw Error('No logo paths found')
