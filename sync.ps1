@@ -1,18 +1,8 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-$projects = Get-Content projects.json -Raw | ConvertFrom-Json -AsHashtable
-$automatic = @{}
-foreach ($file in Get-ChildItem listings -Filter '*.json' -File) {
-    $entry = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json -AsHashtable
-    $name = $file.BaseName.Replace('~','/')
-    if ($entry.Count -ne 1 -or $name -notin $entry.Keys) { throw "Invalid listing: $file" }
-    $key = @($entry.Keys)[0]
-    $automatic[$key] = $entry[$key]
-}
-$curated = @($projects.Keys)
-foreach ($key in $automatic.Keys) {
-    if ($key -notin $curated) { $projects[$key] = $automatic[$key].category }
-}
+$rawRegistry = & ./target/core registry
+if ($LASTEXITCODE) { throw "Blood rejected the project registry" }
+$projects = $rawRegistry | ConvertFrom-Json -AsHashtable
 $query = @'
 query($owner:String!, $name:String!) {
   repository(owner:$owner, name:$name) {
@@ -35,7 +25,6 @@ if (Test-Path star-history.json) {
 foreach ($key in @($history.Keys)) {
     if ($key -lt $now.AddDays(-7).ToString('yyyy-MM-dd')) { $history.Remove($key) }
 }
-$baseline = $history.Keys | Where-Object { $_ -lt $today } | Sort-Object | Select-Object -First 1
 if (!$history.Contains($today)) { $history[$today] = @{} }
 $added = @{}
 git log --reverse --format='%ct' -p -- projects.json auto-projects.json listings/ | ForEach-Object {
@@ -51,33 +40,30 @@ $days = 13..0 | ForEach-Object {
 }
 $query = $query.Replace('DAILY', ($days -join ' '))
 $rows = foreach ($repo in $projects.Keys) {
-    if ($repo -notmatch '^[\w.-]+/[\w.-]+$') { throw "Invalid repository: $repo" }
+    $id = $projects[$repo].id
     $owner, $name = $repo.Split('/')
     $raw = gh api graphql -f query=$query -f owner=$owner -f name=$name
     if ($LASTEXITCODE) {
-        if ($repo -notin $curated) { Write-Warning "Skipping unavailable submission: $repo"; continue }
+        if ($id) { Write-Warning "Skipping unavailable submission: $repo"; continue }
         throw "GitHub query failed for $repo"
     }
     $r = ($raw | ConvertFrom-Json -AsHashtable).data.repository
     $date = $r.defaultBranchRef.target.committedDate
-    if ($repo -notin $curated -and (!$date -or $r.nameWithOwner -ne $repo -or
-        !$r.id -or $r.id -cne $automatic[$repo].id -or $r.visibility -ne 'PUBLIC' -or
+    if ($id -and (!$date -or $r.nameWithOwner -ne $repo -or
+        !$r.id -or $r.id -cne $id -or $r.visibility -ne 'PUBLIC' -or
         $r.isFork -or $r.isDisabled -or $r.isArchived)) {
         Write-Warning "Skipping submission pending identity or status review: $repo"
         continue
     }
     if (!$date) { throw "No default branch commit: $repo" }
     $history[$today][$repo] ??= $r.stargazerCount
-    $comparable = $baseline -and $history[$baseline].Contains($repo)
     [ordered]@{
         repo = $r.nameWithOwner
-        category = $projects[$repo]
+        category = $projects[$repo].category
         description = [string]$r.description
         stars = $r.stargazerCount
-        baseline = if ($comparable) { $baseline } else { '' }
-        previous = if ($comparable) { $history[$baseline][$repo] } else { 0 }
         added = [long]$added[$repo]
-        website = if ($repo -in $curated) { [string]$r.homepageUrl } else { '' }
+        website = if (!$id) { [string]$r.homepageUrl } else { '' }
         license = [string]$r.licenseInfo.spdxId
         forks = $r.forkCount
         closed = $r.closed.totalCount

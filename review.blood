@@ -1,0 +1,43 @@
+namespace bloodfolio
+
+@derive(std.Json)
+priv struct Candidate {
+    repo: str
+    names: Vec<str>
+    topics: str
+    description: str
+    category: str
+}
+
+priv fn classify(text: str) -> str fails { std.Malformed } {
+    let bytes: Vec<u8> = []
+    for i in 0..text.len() {
+        let c = std.text.ascii_lower(text.byte(i))
+        if c >= 97 && c <= 122 || c >= 48 && c <= 57 || c == 95 { bytes.push(c) }
+        else { bytes.push(32) }
+    }
+    let words = std.text.from_utf8(bytes)?
+    let s = " $words "
+    if s.contains(" library ") || s.contains(" libraries ") || s.contains(" sdk ") || s.contains(" ui components ") || s.contains(" bindings ") || s.contains(" framework ") { "Libraries" }
+    else if s.contains(" web browser ") || s.contains(" browser engine ") { "Browser" }
+    else if s.contains(" game ") || s.contains(" games ") || s.contains(" gaming ") { "Games" }
+    else if s.contains(" mobile ") || s.contains(" android ") || s.contains(" ios ") { "Mobile" }
+    else if s.contains(" video ") || s.contains(" film ") { "Video" }
+    else if s.contains(" graphics ") || s.contains(" renderer ") || s.contains(" rendering ") { "Graphics" }
+    else if s.contains(" design ") || s.contains(" prototyping ") { "Design" }
+    else if s.contains(" directory ") || s.contains(" catalog ") { "Directory" }
+    else if s.contains(" compiler ") || s.contains(" interpreter ") { "Language" }
+    else if s.contains(" tool ") || s.contains(" tools ") || s.contains(" cli ") || s.contains(" editor ") || s.contains(" terminal ") || s.contains(" utility ") || s.contains(" command line ") { "Tools" }
+    else { "Other" }
+}
+
+priv fn decide(input: Candidate) -> str fails { std.Malformed } {
+    if !valid_name(input.repo) { return "invalid" }
+    let key = input.repo.lower()
+    for name in input.names {
+        if name.lower() == key { return "duplicate" }
+    }
+    if category_ok(input.category) { return input.category.clone() }
+    let topic = classify(input.topics)?
+    if topic == "Other" { classify(input.description)? } else { topic }
+}

@@ -1,35 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { decide } from './registry.mjs'
 
 const marker = '<!-- bloodfolio-submission -->'
-const categories = new Set('Browser Design Directory Games Graphics Language Libraries Mobile Video Tools Other'.split(' '))
 const repoPattern = /^https:\/\/github\.com\/([a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100})\/?$/i
 const manual = message => ({decision:'manual', message})
 const reject = message => ({decision:'rejected', message})
 const decode = blob => Buffer.from(blob.content, 'base64').toString('utf8')
-const listed = (names, repo) => names.some(name=>name.toLowerCase()===repo.toLowerCase())
-const rules = [
-  ['Libraries', /\b(librar(?:y|ies)|sdk|component library|ui components|bindings|framework)\b/],
-  ['Browser', /\b(web browser|browser engine)\b/],
-  ['Games', /\b(games?|gaming|game engine)\b/],
-  ['Mobile', /\b(mobile|android|ios)\b/],
-  ['Video', /\b(video|film|video editing)\b/],
-  ['Graphics', /\b(graphics|renderer|rendering)\b/],
-  ['Design', /\b(design|prototyping)\b/],
-  ['Directory', /\b(directory|catalog)\b/],
-  ['Language', /\b(compiler|interpreter)\b/],
-  ['Tools', /\b(tools?|cli|editor|terminal|utility|command line)\b/]
-]
-
-function inferCategory(info) {
-  for (const value of [(info.topics || []).join(' '),info.description]) {
-    const words = value.toLowerCase().replaceAll('-',' ')
-    const match = rules.find(([,pattern])=>pattern.test(words))
-    if (match) return match[0]
-  }
-  return 'Other'
-}
 
 export async function review(body, names, get) {
   const sections = body.replaceAll('\r','').split(/^### (.+)$/m)
@@ -41,17 +19,19 @@ export async function review(body, names, get) {
   if (!repo || /^\.*$/.test(repo.split('/')[1])) {
     return reject('Use a public URL in the form `https://github.com/owner/repo`. Correct it and reopen this issue.')
   }
-  if (listed(names, repo)) return reject('Already listed in BloodFolio.')
+  const check = decide(repo,names)
+  if (check==='invalid') return reject('Invalid repository name.')
+  if (check==='duplicate') return reject('Already listed in BloodFolio.')
   const info = await get(`repos/${repo}`)
   if (!info?.node_id || info.private || info.visibility !== 'public') return manual('Public repository identity could not be confirmed.')
   const name = info.full_name
-  if (listed(names, name)) return reject('Already listed in BloodFolio.')
+  const category = decide(name,names,info,field('Category'))
+  if (category==='duplicate') return reject('Already listed in BloodFolio.')
+  if (category==='invalid') return manual('Invalid GitHub repository name.')
   if (name.toLowerCase() !== repo.toLowerCase() || info.archived || info.fork || info.disabled) {
     return manual('Moved, archived, disabled or forked repository. Please check its status and origin.')
   }
   if (!info.description?.trim()) return manual('The GitHub repository needs a description.')
-  const legacy = field('Category')
-  const category = categories.has(legacy) ? legacy : inferCategory(info)
   const tree = await get(`repos/${name}/git/trees/HEAD?recursive=1`)
   if (!tree || tree.truncated) return manual('Incomplete file scan.')
   const files = tree.tree.filter(f=>f.type==='blob' && /^100(644|755)$/.test(f.mode) && f.size>0 && f.size<=262144)

@@ -19,14 +19,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - run: node --test scripts/submission.test.mjs
-      - run: |
-          curl -fsSL https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz -o "$RUNNER_TEMP/blood.tar.gz"
-          cd "$RUNNER_TEMP"
-          echo '48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  blood.tar.gz' | sha256sum -c -
-          mkdir compiler
-          tar -xzf blood.tar.gz -C compiler
-          echo "$RUNNER_TEMP/compiler" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/core
+      - run: node --test scripts/core.test.mjs scripts/submission.test.mjs scripts/discover.test.mjs
       - name: Restore daily star totals
         id: history
         env:
@@ -46,7 +40,7 @@ jobs:
           blood test
           blood check
           blood lint
-          blood run
+          ./target/core
           node scripts/prepare-page.mjs
           test -s dist/index.html
       - run: node scripts/ui.test.mjs

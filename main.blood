@@ -14,8 +14,6 @@ priv struct Project {
     category: str
     description: str
     stars: u64
-    baseline: str
-    previous: u64
     added: u64
     website: str
     license: str
@@ -34,15 +32,34 @@ priv struct Project {
     archived: bool
 }
 
-pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
     provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() > 0 && args[0] == "review" {
+            let input = std.sys.Stdio.read_all_bytes(8388608)?.to_str()?
+            std.sys.Stdio.write_out(decide(std.json.decode<Candidate>(input)?)?)?
+            return
+        }
+        if args.len() > 0 && args[0] == "registry" {
+            std.sys.Stdio.write_out(std.json.encode(registry()?))?
+            return
+        }
         let snapshot = std.sys.Fs.read_text("snapshot.json")?
         let projects = std.json.decode<Vec<Project>>(snapshot)?
+        if projects.is_empty() { fail std.Malformed { at: 0 } }
+        let history = std.json.decode<Map<str,Map<str,u64>>>(std.sys.Fs.read_text("star-history.json")?)?
+        let today = projects[0].synced.split("T")[0].clone()
+        let baseline = baseline_day(history.keys_view(), today)
+        let totals = history.lookup(baseline).unwrap_or(Map.new<str,u64>())
+        let date = std.json.encode(baseline).replace("<", "\\u003c")
         let rows: Vec<str> = []
         for project in projects {
             let data = std.json.encode(project).replace("<", "\\u003c")
             let status = activity(project.days, project.archived)
-            rows.push("{\"status\":\"$status\",\"project\":$data}")
+            let previous = totals.lookup(project.repo).unwrap_or(project.stars)
+            let change = delta(project.stars, previous)
+            let encoded = if totals.contains(project.repo) { date } else { "\"\"" }
+            rows.push("{\"status\":\"$status\",\"baseline\":$encoded,\"change\":$change,\"project\":$data}")
         }
         let template = std.sys.Fs.read_text("template.html")?
         let tokens = std.sys.Fs.read_text("ui/tokens.css")?
@@ -60,6 +77,25 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
         }
         std.sys.write_text("dist/index.html", page.replace("/*PROJECTS*/", std.text.join(rows, ",")))?
     }
+}
+
+priv fn baseline_day(dates: [str], today: str) -> str {
+    let earliest = ""
+    for date in dates {
+        if date < today && (earliest.is_empty() || date < earliest) { earliest = date.clone() }
+    }
+    earliest
+}
+
+priv fn delta(current: u64, previous: u64) -> i64 {
+    current.to_i64() - previous.to_i64()
+}
+
+test "star gains and losses" {
+    assert delta(3, 7) == -4
+    assert delta(7, 3) == 4
+    assert baseline_day(["2026-12-29", "2026-12-25", "2026-12-26"], "2026-12-29") == "2026-12-25"
+    assert baseline_day(["2026-12-29"], "2026-12-29") == ""
 }
 
 test "activity boundaries" {
