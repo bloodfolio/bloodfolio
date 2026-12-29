@@ -45,8 +45,14 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
             rows.push("{\"status\":\"$status\",\"project\":$data}")
         }
         let template = std.sys.Fs.read_text("template.html")?
-        let styles = std.sys.Fs.read_text("styles.css")?
-        let script = std.sys.Fs.read_text("app.js")?
+        let tokens = std.sys.Fs.read_text("ui/tokens.css")?
+        let components = std.sys.Fs.read_text("styles.css")?
+        let styles = "$tokens\n$components"
+        let parts: Vec<str> = []
+        for file in ["projects", "controls", "activity", "details", "directory"] {
+            parts.push(std.sys.Fs.read_text("ui/$file.js")?)
+        }
+        let script = std.text.join(parts, "\n")
         let page = template.replace("/*STYLES*/", styles).replace("/*APP*/", script)
         std.sys.Fs.make_dir_all("dist")?
         std.sys.write_text("dist/index.html", page.replace("/*PROJECTS*/", std.text.join(rows, ",")))?
@@ -57,6 +63,9 @@ test "activity boundaries" {
     assert activity(0, true) == "Archived"
     assert activity(6, false) == "Active"
     assert activity(7, false) == "Recent"
+    assert activity(30, false) == "Recent"
     assert activity(31, false) == "Quiet"
+    assert activity(90, false) == "Quiet"
     assert activity(91, false) == "Dormant"
+    assert activity(91, true) == "Archived"
 }

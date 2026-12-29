@@ -30,7 +30,7 @@ The release statistic counts projects whose latest GitHub release was published 
 Share a project with `https://bloodfolio.com/#/owner/repo`. Each chart counts commits on the default
 branch by UTC day, including today, scaled to the project's busiest day in that period.
 Select a project to view the latest commit message, issue counts, license and links.
-The `logos` map in `app.js` points to reviewed icon paths in public GitHub repositories.
+The `logos` map in `ui/projects.js` points to reviewed icon paths in public GitHub repositories.
 Browsers load them directly from `raw.githubusercontent.com` with lazy loading and no referrer.
 Choose a small SVG or PNG. Missing or blocked artwork falls back to a two-letter monogram.
 The decorative header respects reduced motion. Choose grid or list view; the browser remembers your preference.
@@ -53,8 +53,13 @@ Open `dist/index.html` directly in Chrome or Edge. Some embedded file previews b
 
 - `sync.ps1` fetches GitHub metadata for `projects.json` and `auto-projects.json` into `snapshot.json`.
 - `main.blood` classifies activity and builds `dist/index.html` from the snapshot and UI sources.
-- `template.html` defines the markup, `styles.css` defines shared design tokens in `:root` and component styles,
-  and `app.js` handles rendering and interaction.
+- `template.html` defines the markup. `ui/tokens.css` holds the theme and `styles.css` applies it.
+- Blood combines the browser sources in `ui/` in order: project data and branding, controls,
+  activity charts, details and routing, then directory rendering. They share one script scope.
+- `scripts/prepare-page.mjs` validates the generated file and sets the script policy.
+
+Run `node scripts/ui.test.mjs` after the build to check the page in headless Chrome or Edge.
+Set `BROWSER_BIN` to the browser executable if needed. See [Contributing](CONTRIBUTING.md).
 
 After editing the sources, run `blood run` and `node scripts/prepare-page.mjs`. The final step checks the
 generated JSON and adds a Content Security Policy allowing only the bundled application script by hash.

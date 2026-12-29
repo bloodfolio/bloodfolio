@@ -4,9 +4,10 @@ import assert from 'node:assert/strict'
 
 const file = 'dist/index.html'
 const page = readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
-const app = readFileSync('app.js','utf8').replace(/\r\n?/g,'\n')
-const script = `\n${app}\n`
-assert.ok(page.includes(`<script>${script}</script>`))
+const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+assert.equal(scripts.length,1)
+const script = scripts[0][1]
+assert.ok(script.includes('function render()'))
 const data = page.match(/<script id="data" type="application\/json">([^<]*)<\/script>/)
 assert.ok(data, 'Expected a separate JSON data block')
 const rows = JSON.parse(data[1])

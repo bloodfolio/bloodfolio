@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+// Run against a disposable file, with the production script and its policy intact.
+function checkPage() {
+  const q = selector => document.querySelector(selector)
+  const check = (ok,label) => {
+    if (!ok) throw Error(label)
+  }
+  try {
+    const count = JSON.parse(q('#data').textContent).length
+    check(document.querySelectorAll('article').length === count,'project count')
+    check(q('h1') && document.documentElement.lang === 'en','language and heading')
+    for (const button of document.querySelectorAll('button')) {
+      check(button.textContent.trim() || button.getAttribute('aria-label'),'unnamed button')
+    }
+    for (const view of ['List','Grid']) {
+      q(`[aria-label="${view} view"]`).click()
+      check(q('#projects').classList.contains('list') === (view==='List'),'layout')
+      check(document.documentElement.scrollWidth <= innerWidth,'horizontal overflow')
+    }
+    q('.save').click()
+    q('#saved').click()
+    check(document.querySelectorAll('article').length===1,'favorites')
+    q('.save').click()
+    check(!q('#empty').hidden,'empty favorites')
+    q('#saved').click()
+    q('#search').value = 'no such project 93845'
+    q('#search').dispatchEvent(new Event('input'))
+    check(!q('article'),'search')
+    q('#search').value = ''
+    q('#search').dispatchEvent(new Event('input'))
+    q('.chart').focus()
+    q('.chart').dispatchEvent(new KeyboardEvent('keydown',{key:'Home'}))
+    check(q('.chart').getAttribute('aria-valuenow')==='1','keyboard chart')
+    q('.project').click()
+    check(q('dialog').open && q('#title').textContent,'project dialog')
+    q('dialog button').click()
+    check(!q('dialog').open,'close dialog')
+    document.documentElement.dataset.test = 'passed'
+  } catch (error) {
+    document.documentElement.dataset.test = error.message
+  }
+}
+
+const browser = process.env.BROWSER_BIN || (process.platform==='win32'
+  ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'google-chrome')
+const page = readFileSync('dist/index.html','utf8')
+const script = `(${checkPage.toString()})()`.replace(/\r\n/g,'\n')
+const hash = createHash('sha256').update(script).digest('base64')
+const testPage = page.replace('script-src ',`script-src 'sha256-${hash}' `)
+  .replace('</html>',`<script>${script}</script></html>`)
+const dir = mkdtempSync(join(tmpdir(),'bloodfolio-'))
+try {
+  const file = join(dir,'index.html')
+  writeFileSync(file,testPage)
+  for (const width of [375,1280]) {
+    const html = execFileSync(browser,[
+      '--headless','--disable-gpu','--no-first-run','--no-default-browser-check',
+      '--blink-settings=imagesEnabled=false',`--user-data-dir=${join(dir,String(width))}`,
+      `--window-size=${width},900`,'--dump-dom',pathToFileURL(file).href
+    ],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']})
+    const result = html.match(/<html[^>]*data-test="([^"]*)"/)?.[1]
+    assert.equal(result,'passed',`${width}px: ${result || 'test script did not run'}`)
+    console.log(`UI checks passed at requested width ${width}`)
+  }
+} finally {
+  rmSync(dir,{recursive:true,force:true,maxRetries:5})
+}
