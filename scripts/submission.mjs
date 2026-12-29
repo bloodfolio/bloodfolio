@@ -72,7 +72,7 @@ export async function review(body, names, get) {
   return manual('Could not confirm substantive Blood source in the sampled files.')
 }
 
-function api(path, ...args) {
+export function api(path, ...args) {
   return JSON.parse(execFileSync('gh', ['api', path, ...args], {encoding:'utf8', maxBuffer:64 * 1024 * 1024}))
 }
 

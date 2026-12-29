@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="24" viewBox="0 0 160 24" role="img" aria-label="Built with Blood · BloodFolio">
+  <title>Built with Blood · BloodFolio</title>
+  <rect width="160" height="24" rx="5" fill="#17171b"/>
+  <path d="M12 4C10 9 6 11 6 15a6 6 0 0 0 12 0c0-4-4-6-6-11" fill="#ff5368"/>
+  <path d="M6 15h4l1-3 2 6 1-3h4" fill="none" stroke="#17171b" stroke-width="1.4"/>
+  <path d="M87 0h68q5 0 5 5v14q0 5-5 5H87z" fill="#cc2340"/>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle">
+    <text x="53" y="16">BloodFolio</text>
+    <text x="123" y="16" font-size="9">Built with Blood</text>
+  </g>
+</svg>

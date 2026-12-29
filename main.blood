@@ -55,7 +55,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
         let script = std.text.join(parts, "\n")
         let page = template.replace("/*STYLES*/", styles).replace("/*APP*/", script)
         std.sys.Fs.make_dir_all("dist")?
-        for asset in ["robots.txt", "sitemap.xml"] {
+        for asset in ["robots.txt", "sitemap.xml", "badge.svg"] {
             std.sys.write_text("dist/$asset", std.sys.Fs.read_text(asset)?)?
         }
         std.sys.write_text("dist/index.html", page.replace("/*PROJECTS*/", std.text.join(rows, ",")))?
