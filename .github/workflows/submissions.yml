@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   review:
-    if: github.event.issue.state == 'open' && contains(github.event.issue.body, '### Public GitHub repository')
+    if: vars.PAUSE_SUBMISSIONS != 'true' && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Public GitHub repository')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:

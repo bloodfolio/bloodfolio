@@ -144,6 +144,8 @@ small{display:block;font-size:var(--size-12);margin-top:var(--space-4);overflow-
  .list article p{margin:0}
 }
 footer{padding:var(--space-28) 0;flex-wrap:wrap}
+.notice{margin-top:var(--space-16)}
+.notice a{color:var(--link);text-decoration:underline}
 @media(max-width:860px){
  header nav>a:first-child{display:none}
  section{padding:var(--space-32) 0 var(--space-18);display:block}

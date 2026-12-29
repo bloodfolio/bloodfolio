@@ -32,7 +32,8 @@ test('rejects invalid URLs and duplicates without requesting source',async()=>{
   assert.equal((await review(body,['team/app'],assert.fail)).decision,'rejected')
 })
 test('uncertain matches stay open',async()=>{
-  for (const changes of [{fork:true},{archived:true},{visibility:'private'},{description:''},{node_id:null}]) {
+  for (const changes of [{fork:true},{archived:true},{visibility:'private'},{description:''},{node_id:null},
+    {description:'Visit https://example.org'},{description:'Spoof \u202e text'}]) {
     assert.equal((await review(body,[],()=>({...info,...changes}))).decision,'manual')
   }
   for (const scan of [{tree,truncated:true},{tree:tree.slice(0,1)},{tree:tree.slice(1)}]) {

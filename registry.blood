@@ -24,13 +24,16 @@ priv fn valid_name(name: str) -> bool {
 
 priv fn registry() -> Map<str,Listing> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
     let curated = std.json.decode<Map<str,str>>(std.sys.Fs.read_text("projects.json")?)?
+    let rules = policy()?
     let result = Map.new<str,Listing>()
     let names = Set.new<str>()
     let ids = Set.new<str>()
     for name in curated.keys_view() {
         let category = curated.get(name)?
         if !valid_name(name) || !category_ok(category) || !names.insert(name.lower()) { fail std.Malformed { at: 0 } }
-        result.insert(name.clone(), Listing { category: move category, id: "" })
+        if !blocked(rules, name, "") {
+            result.insert(name.clone(), Listing { category: move category, id: "" })
+        }
     }
     for file in std.sys.Fs.list("listings")? {
         let path = file.name
@@ -44,7 +47,9 @@ priv fn registry() -> Map<str,Listing> needs { std.sys.Fs } fails { std.sys.IoEr
                     listing.id.trim().is_empty() || !ids.insert(listing.id.clone()) || !names.insert(name.lower()) {
                     fail std.Malformed { at: 0 }
                 }
-                result.insert(name.clone(), move listing)
+                if !blocked(rules, name, listing.id) {
+                    result.insert(name.clone(), move listing)
+                }
             }
         }
     }

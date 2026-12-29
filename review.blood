@@ -2,6 +2,7 @@ namespace bloodfolio
 
 @derive(std.Json)
 priv struct Candidate {
+    id: str
     repo: str
     names: Vec<str>
     topics: str
@@ -31,8 +32,10 @@ priv fn classify(text: str) -> str fails { std.Malformed } {
     else { "Other" }
 }
 
-priv fn decide(input: Candidate) -> str fails { std.Malformed } {
+priv fn decide(input: Candidate, rules: Policy) -> str fails { std.Malformed } {
     if !valid_name(input.repo) { return "invalid" }
+    if blocked(rules, input.repo, input.id) { return "blocked" }
+    if suspicious(input.description) { return "manual" }
     let key = input.repo.lower()
     for name in input.names {
         if name.lower() == key { return "duplicate" }

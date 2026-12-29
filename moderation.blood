@@ -1,0 +1,49 @@
+namespace bloodfolio
+
+@derive(std.Json)
+priv struct Policy {
+    owners: Vec<str>
+    repositories: Vec<str>
+    ids: Vec<str>
+}
+
+priv fn policy() -> Policy needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    std.json.decode<Policy>(std.sys.Fs.read_text("moderation.json")?)?
+}
+
+priv fn blocked(rules: Policy, repo: str, id: str) -> bool {
+    let name = repo.lower()
+    for owner in rules.owners {
+        if owner.lower() == name.split("/")[0] { return true }
+    }
+    for entry in rules.repositories {
+        if entry.lower() == name { return true }
+    }
+    !id.is_empty() && rules.ids.contains(id)
+}
+
+priv fn suspicious(value: str) -> bool {
+    let text = value.lower()
+    for signal in ["://", "www.", "javascript:", "<script", "t.me/", "discord.gg/", "seed phrase", "free crypto"] {
+        if text.contains(signal) { return true }
+    }
+    // Unicode directional overrides and isolates (U+202A–202E and U+2066–2069).
+    for i in 0..text.len() {
+        if i + 2 < text.len() && text.byte(i) == 226 {
+            let b = text.byte(i + 1)
+            let c = text.byte(i + 2)
+            if (b == 128 && c >= 170 && c <= 174) || (b == 129 && c >= 166 && c <= 169) { return true }
+        }
+    }
+    false
+}
+
+test "moderation is case insensitive for names and exact for IDs" {
+    let rules = Policy { owners: ["Team"], repositories: ["user/App"], ids: ["RepoID"] }
+    assert blocked(rules, "team/app", "")
+    assert blocked(rules, "User/app", "")
+    assert blocked(rules, "other/new", "RepoID")
+    assert !blocked(rules, "teammate/app", "repoid")
+    assert suspicious("Visit HTTPS://example.org")
+    assert !suspicious("A library for the Blood language")
+}

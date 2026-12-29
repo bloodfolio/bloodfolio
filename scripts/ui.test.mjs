@@ -40,6 +40,10 @@ function checkPage() {
     check(q('.chart').getAttribute('aria-valuenow')==='1','keyboard chart')
     q('.project').click()
     check(q('dialog').open && q('#title').textContent,'project dialog')
+    check(q('footer a[href="terms.html"]') && q('footer a[href="terms.html#report"]'),'terms and reporting')
+    const report = new URL(q('#report').href)
+    check(report.searchParams.get('template')==='report.yml' &&
+      report.searchParams.get('listing')===q('dialog nav a').href,'report links to the selected repository')
     q('dialog button').click()
     check(!q('dialog').open,'close dialog')
     document.documentElement.dataset.test = 'passed'

@@ -1,5 +1,6 @@
 function details({project:p,status}) {
  const url = 'https://github.com/'+p.repo
+ $('#report').href = 'https://github.com/bloodfolio/bloodfolio/issues/new?template=report.yml&listing='+encodeURIComponent(url)
  $('#health').className = `state ${status}`
  $('#health').textContent = status
  const days = p.daily.filter(n=>n>0).length

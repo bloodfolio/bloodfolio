@@ -37,7 +37,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let args = std.os.args()
         if args.len() > 0 && args[0] == "review" {
             let input = std.sys.Stdio.read_all_bytes(8388608)?.to_str()?
-            std.sys.Stdio.write_out(decide(std.json.decode<Candidate>(input)?)?)?
+            std.sys.Stdio.write_out(decide(std.json.decode<Candidate>(input)?, policy()?)?)?
             return
         }
         if args.len() > 0 && args[0] == "registry" {
@@ -53,7 +53,18 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let totals = history.lookup(baseline).unwrap_or(Map.new<str,u64>())
         let date = std.json.encode(baseline).replace("<", "\\u003c")
         let rows: Vec<str> = []
+        let listings = registry()?
         for project in projects {
+            if !listings.contains(project.repo) { continue }
+            let listing = listings.get(project.repo)?
+            if !listing.id.is_empty() {
+                if !project.website.is_empty() { fail std.Malformed { at: 0 } }
+                if project.description.trim().is_empty() || suspicious(project.description) ||
+                    suspicious(project.message) || suspicious(project.release) {
+                    std.sys.Stdio.eprintln("Withheld submitted listing for metadata review: ${project.repo}")
+                    continue
+                }
+            }
             let data = std.json.encode(project).replace("<", "\\u003c")
             let status = activity(project.days, project.archived)
             let previous = totals.lookup(project.repo).unwrap_or(project.stars)
@@ -72,6 +83,8 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let script = std.text.join(parts, "\n")
         let page = template.replace("/*STYLES*/", styles).replace("/*APP*/", script)
         std.sys.Fs.make_dir_all("dist")?
+        let terms = std.sys.Fs.read_text("terms.html")?
+        std.sys.write_text("dist/terms.html", terms.replace("/*TOKENS*/", tokens))?
         for asset in ["robots.txt", "sitemap.xml", "badge.svg"] {
             std.sys.write_text("dist/$asset", std.sys.Fs.read_text(asset)?)?
         }

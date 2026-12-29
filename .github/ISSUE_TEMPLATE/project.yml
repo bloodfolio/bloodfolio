@@ -2,6 +2,9 @@ name: Submit a Blood project
 description: Paste a GitHub repository link. BloodFolio fetches the project details automatically.
 title: "Project submission"
 body:
+  - type: markdown
+    attributes:
+      value: By submitting a project, you agree to the [Terms of Use](https://bloodfolio.com/terms.html). This issue is public.
   - type: input
     id: repo
     attributes:

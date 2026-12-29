@@ -20,12 +20,15 @@ export async function review(body, names, get) {
     return reject('Use a public URL in the form `https://github.com/owner/repo`. Correct it and reopen this issue.')
   }
   const check = decide(repo,names)
+  if (check==='blocked') return reject('This repository is excluded by the directory policy.')
   if (check==='invalid') return reject('Invalid repository name.')
   if (check==='duplicate') return reject('Already listed in BloodFolio.')
   const info = await get(`repos/${repo}`)
   if (!info?.node_id || info.private || info.visibility !== 'public') return manual('Public repository identity could not be confirmed.')
   const name = info.full_name
   const category = decide(name,names,info,field('Category'))
+  if (category==='blocked') return reject('This repository is excluded by the directory policy.')
+  if (category==='manual') return manual('The repository description needs maintainer review.')
   if (category==='duplicate') return reject('Already listed in BloodFolio.')
   if (category==='invalid') return manual('Invalid GitHub repository name.')
   if (name.toLowerCase() !== repo.toLowerCase() || info.archived || info.fork || info.disabled) {

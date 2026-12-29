@@ -7,6 +7,6 @@ export function registry() {
 }
 
 export function decide(repo,names,info={},category='') {
-  const input = JSON.stringify({repo,names,topics:(info.topics||[]).join(' '),description:info.description||'',category})
+  const input = JSON.stringify({repo,names,id:info.node_id||'',topics:(info.topics||[]).join(' '),description:info.description||'',category})
   return execFileSync(core,['review'],{encoding:'utf8',input}).trim()
 }

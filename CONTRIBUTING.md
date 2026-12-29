@@ -20,6 +20,8 @@ Keep filenames lowercase and preserve the canonical GitHub name inside the file.
 
 ## Remove or restore a listing
 
+For abuse reports, exclusions and pausing new submissions, see [Safety and reporting](SECURITY.md).
+
 Delete only its JSON file in `listings/` through a pull request. For a curated project,
 remove its entry in `projects.json`. If both exist, remove both. Keep `listings/.gitkeep`
 so the directory remains available even when empty. The next successful deployment
