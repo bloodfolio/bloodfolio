@@ -1,0 +1,18 @@
+name: Build BloodFolio
+description: Verify the pinned Linux compiler and compile the directory and review commands
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        cd "$RUNNER_TEMP"
+        curl --retry 3 -fsSL https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz -o blood.tar.gz
+        echo '48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  blood.tar.gz' | sha256sum -c -
+        mkdir compiler
+        tar -xzf blood.tar.gz -C compiler
+        echo "$RUNNER_TEMP/compiler" >> "$GITHUB_PATH"
+    - shell: bash
+      run: |
+        mkdir -p target
+        blood build -o target/core
+        ./target/core registry > /dev/null

@@ -15,7 +15,10 @@ const data = page.match(/<script id="data" type="application\/json">([^<]*)<\/sc
 assert.ok(data, 'Expected a separate JSON data block')
 const rows = JSON.parse(data[1])
 assert.ok(rows.length > 0)
-for (const {project} of rows) {
+for (const {project,baseline,change} of rows) {
+  assert.match(baseline,/^(?:\d{4}-\d{2}-\d{2})?$/)
+  assert.ok(Number.isSafeInteger(change))
+  if (!baseline) assert.equal(change,0)
   assert.match(project.repo,/^[a-z0-9-]+\/[a-z0-9_.-]+$/i)
   assert.equal(project.daily.length,14)
   assert.ok(project.daily.every(Number.isSafeInteger))

@@ -8,7 +8,7 @@ function render() {
    && `${p.repo} ${titleFor(p.repo)} ${p.description} ${p.category}`.toLowerCase().includes(term))
  const sort = sortIndex()
  const metrics = [p=>Date.parse(p.commit),p=>p.stars,p=>p.issues,total,
-   p=>p.baseline?p.stars-p.previous:-Infinity,p=>p.added]
+   p=>p.baseline?p.change:-Infinity,p=>p.added]
  const score = metrics[sort]
  list.sort(({project:a},{project:b})=>score(b)-score(a) || Date.parse(b.commit)-Date.parse(a.commit))
  const baseline = list.find(e=>e.project.baseline)?.project.baseline
@@ -65,7 +65,7 @@ function render() {
    find('.new').hidden = !p.added || age<0 || age>=7*86400000
    find('.new').title = `Added to BloodFolio on ${date(p.added*1000)}`
    if (sort===4 && p.baseline) {
-     const change = p.stars-p.previous
+     const change = p.change
      find('.change').textContent = change.toLocaleString('en-US',{signDisplay:'exceptZero'})
      find('.change').classList.toggle('up',change>0)
    }

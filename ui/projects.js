@@ -1,4 +1,5 @@
 const entries = JSON.parse(document.getElementById('data').textContent)
+for (const {project,baseline,change} of entries) Object.assign(project,{baseline,change})
 // Use project artwork from upstream, never the repository owner's avatar.
 const logos = {
  'rishabhx29/serumui': 'site/assets/icon-dark.svg',

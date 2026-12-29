@@ -1,0 +1,52 @@
+namespace bloodfolio
+
+@derive(std.Json)
+priv struct Listing {
+    category: str
+    id: str
+}
+
+priv fn category_ok(value: str) -> bool {
+    "Browser Design Directory Games Graphics Language Libraries Mobile Video Tools Other".split(" ").contains(value)
+}
+
+priv fn valid_name(name: str) -> bool {
+    let parts = name.split("/")
+    if parts.len() != 2 || parts[0].is_empty() || parts[0].len() > 39 || parts[1].is_empty() || parts[1].len() > 100 || parts[1].replace(".", "").is_empty() { return false }
+    for part in parts {
+        for i in 0..part.len() {
+            let c = part.byte(i)
+            if !(c >= 65 && c <= 90 || c >= 97 && c <= 122 || c >= 48 && c <= 57 || c == 45 || c == 46 || c == 95) { return false }
+        }
+    }
+    !parts[0].contains(".") && !parts[0].contains("_") && !parts[0].starts_with("-")
+}
+
+priv fn registry() -> Map<str,Listing> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
+    let curated = std.json.decode<Map<str,str>>(std.sys.Fs.read_text("projects.json")?)?
+    let result = Map.new<str,Listing>()
+    let names = Set.new<str>()
+    let ids = Set.new<str>()
+    for name in curated.keys_view() {
+        let category = curated.get(name)?
+        if !valid_name(name) || !category_ok(category) || !names.insert(name.lower()) { fail std.Malformed { at: 0 } }
+        result.insert(name.clone(), Listing { category: move category, id: "" })
+    }
+    for file in std.sys.Fs.list("listings")? {
+        let path = file.name
+        if path.ends_with(".json") {
+            let entry = std.json.decode<Map<str,Listing>>(std.sys.Fs.read_text("listings/$path")?)?
+            if entry.len() != 1 { fail std.Malformed { at: 0 } }
+            for name in entry.keys_view() {
+                let key = name.lower().replace("/", "~")
+                let listing = entry.get(name)?
+                if path != "$key.json" || !valid_name(name) || !category_ok(listing.category) ||
+                    listing.id.trim().is_empty() || !ids.insert(listing.id.clone()) || !names.insert(name.lower()) {
+                    fail std.Malformed { at: 0 }
+                }
+                result.insert(name.clone(), move listing)
+            }
+        }
+    }
+    result
+}

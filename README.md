@@ -78,13 +78,18 @@ Favorites and layout preferences stay in your browser.
 Install Blood 0.0.26 with Clang, PowerShell 7, Node.js 22 or later, and an authenticated GitHub CLI.
 
 ```sh
-pwsh -File sync.ps1
 blood check
 blood lint
 blood test
+blood build -o target/core
+pwsh -File sync.ps1
 blood run
 node scripts/prepare-page.mjs
 ```
+
+On Windows use `blood build -o target/core.exe`. Rebuild after changing Blood sources.
+The executable supports `registry` (validated JSON), `review` (a JSON candidate on stdin)
+and the default site build. The review command receives data only; it never compiles submitted projects.
 
 Open `dist/index.html` directly in Chrome or Edge. No local server is needed.
 Embedded file previews may block GitHub artwork; a monogram appears when a logo cannot load.
@@ -94,9 +99,10 @@ Embedded file previews may block GitHub artwork; a monogram appears when a logo 
 | Source | Responsibility |
 | --- | --- |
 | `projects.json`, `listings/` | Curated projects and one file per reviewed submission so independent proposals can merge in any order |
-| `scripts/discover.mjs`, `scripts/submission.mjs` | Topic discovery, validation and review branches |
+| `registry.blood`, `review.blood` | Read and validate listings, reject duplicates and classify candidates |
+| `scripts/discover.mjs`, `scripts/submission.mjs` | GitHub search, issue handling, source sampling and review branches |
 | `sync.ps1` | Fetch GitHub metadata and update daily star totals |
-| `main.blood` | Classify activity, assemble the static page and publish assets |
+| `main.blood` | Classify activity, calculate Trending from daily snapshots and generate the static page and assets |
 | `template.html`, `ui/tokens.css`, `styles.css` | Markup, design tokens and component styles |
 | `ui/*.js` | Browser controls, reviewed logo paths, charts and project details |
 | `scripts/prepare-page.mjs` | Validate output and set the script policy |
