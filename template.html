@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BloodFolio — Projects built with Blood</title>
 <link rel="canonical" href="https://bloodfolio.com/">
@@ -41,16 +42,18 @@
   </svg>
  </section>
  <div id="overview" aria-label="Directory statistics" role="group"></div>
- <form onsubmit="return false">
+  <form>
   <input type="search" id="search" placeholder="Search projects…" aria-label="Search projects or authors">
   <details id="category" name="filters"><summary><span>All categories</span></summary><div role="group" aria-label="Category"></div></details>
   <details id="activity" name="filters"><summary><span>All activity</span></summary><div role="group" aria-label="Activity"></div></details>
   <details id="sort" name="filters"><summary><span>Latest commit</span></summary><div role="group" aria-label="Sort by"></div></details>
+  <button type="button" id="saved" aria-label="Favorites only" aria-pressed="false" title="Favorites only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
   <div id="views" role="group" aria-label="Project layout">
    <button type="button" aria-label="Grid view" title="Grid view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
    <button type="button" aria-label="List view" title="List view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg></button>
   </div>
   </form>
+ <small id="trend" hidden></small>
  <div id="projects"></div>
  <template id="card">
   <article>
@@ -65,15 +68,18 @@
    <div class="activity"><a><span></span><time></time></a><div class="volume"><small></small></div></div>
    <div class="metadata">
     <a class="stars"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z"/></svg></a>
-    <a class="issues"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></a>
-    <a class="version"></a>
+    <span class="change"></span>
+    <span class="new" hidden>New</span>
+    <button class="save" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+    <button class="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M7 10l-2 2a5 5 0 0 0 7 7l2-2m-4-10 2-2a5 5 0 0 1 7 7l-2 2"/></svg></button>
    </div>
   </article>
  </template>
   <p id="empty" hidden>No matches. Try a different search or filter.</p>
 </main>
+<div id="notice" role="status"></div>
 <dialog aria-labelledby="title">
- <button aria-label="Close details" onclick="this.parentElement.close()">×</button>
+  <button aria-label="Close details">×</button>
  <h2 id="title"></h2><small id="owner"></small>
   <p id="description"></p>
   <h3>Project health <span id="health" class="state"></span></h3>
@@ -82,6 +88,7 @@
  <p id="message"></p><dl></dl><nav aria-label="Project links"></nav>
 </dialog>
 <footer><span id="count" aria-live="polite"></span><a href="https://github.com/bloodfolio/bloodfolio#activity">How activity is measured ↗</a></footer>
+<script id="data" type="application/json">[/*PROJECTS*/]</script>
 <script>
 /*APP*/
 </script>

@@ -4,12 +4,12 @@ $projects = Get-Content projects.json -Raw | ConvertFrom-Json -AsHashtable
 $automatic = Get-Content auto-projects.json -Raw | ConvertFrom-Json -AsHashtable
 $curated = @($projects.Keys)
 foreach ($key in $automatic.Keys) {
-    if ($key -notin $curated) { $projects[$key] = $automatic[$key] }
+    if ($key -notin $curated) { $projects[$key] = $automatic[$key].category }
 }
 $query = @'
 query($owner:String!, $name:String!) {
   repository(owner:$owner, name:$name) {
-    nameWithOwner description stargazerCount isArchived hasIssuesEnabled homepageUrl forkCount
+    id visibility isFork isDisabled nameWithOwner description stargazerCount isArchived hasIssuesEnabled homepageUrl forkCount
     licenseInfo { spdxId }
     closed: issues(states:CLOSED) { totalCount }
     pullRequests(states:OPEN) { totalCount }
@@ -20,6 +20,23 @@ query($owner:String!, $name:String!) {
 }
 '@
 $now = [DateTimeOffset]::UtcNow
+$today = $now.ToString('yyyy-MM-dd')
+$history = @{}
+if (Test-Path star-history.json) {
+    $history = Get-Content star-history.json -Raw | ConvertFrom-Json -AsHashtable
+}
+foreach ($key in @($history.Keys)) {
+    if ($key -lt $now.AddDays(-7).ToString('yyyy-MM-dd')) { $history.Remove($key) }
+}
+$baseline = $history.Keys | Where-Object { $_ -lt $today } | Sort-Object | Select-Object -First 1
+if (!$history.Contains($today)) { $history[$today] = @{} }
+$added = @{}
+git log --reverse --format='%ct' -p -- projects.json auto-projects.json | ForEach-Object {
+    if ($_ -match '^\d+$') { $stamp = [long]$_ }
+    elseif ($_ -match '^\+\s*"([^"]+/[^"]+)"\s*:' -and !$added.ContainsKey($Matches[1])) {
+        $added[$Matches[1]] = $stamp
+    }
+}
 $days = 13..0 | ForEach-Object {
     $start = $now.UtcDateTime.Date.AddDays(-$_)
     $end = $start.AddDays(1).AddSeconds(-1)
@@ -36,17 +53,24 @@ $rows = foreach ($repo in $projects.Keys) {
     }
     $r = ($raw | ConvertFrom-Json -AsHashtable).data.repository
     $date = $r.defaultBranchRef.target.committedDate
-    if ($repo -notin $curated -and (!$date -or $r.nameWithOwner -ne $repo)) {
-        Write-Warning "Skipping empty or moved submission: $repo"
+    if ($repo -notin $curated -and (!$date -or $r.nameWithOwner -ne $repo -or
+        !$r.id -or $r.id -cne $automatic[$repo].id -or $r.visibility -ne 'PUBLIC' -or
+        $r.isFork -or $r.isDisabled -or $r.isArchived)) {
+        Write-Warning "Skipping submission pending identity or status review: $repo"
         continue
     }
     if (!$date) { throw "No default branch commit: $repo" }
+    $history[$today][$repo] ??= $r.stargazerCount
+    $comparable = $baseline -and $history[$baseline].Contains($repo)
     [ordered]@{
         repo = $r.nameWithOwner
         category = $projects[$repo]
         description = [string]$r.description
         stars = $r.stargazerCount
-        website = [string]$r.homepageUrl
+        baseline = if ($comparable) { $baseline } else { '' }
+        previous = if ($comparable) { $history[$baseline][$repo] } else { 0 }
+        added = [long]$added[$repo]
+        website = if ($repo -in $curated) { [string]$r.homepageUrl } else { '' }
         license = [string]$r.licenseInfo.spdxId
         forks = $r.forkCount
         closed = $r.closed.totalCount
@@ -68,3 +92,4 @@ $rows = foreach ($repo in $projects.Keys) {
     }
 }
 ConvertTo-Json -InputObject @($rows) -Depth 3 | Set-Content snapshot.json -Encoding utf8NoBOM
+ConvertTo-Json -InputObject $history -Depth 3 | Set-Content star-history.json -Encoding utf8NoBOM

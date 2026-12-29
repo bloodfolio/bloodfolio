@@ -22,7 +22,7 @@ export async function review(body, names, get) {
   }
   if (listed(names, repo)) return reject('Already listed in BloodFolio.')
   const info = await get(`repos/${repo}`)
-  if (!info || info.private || info.visibility !== 'public') return manual('Public visibility could not be confirmed.')
+  if (!info?.node_id || info.private || info.visibility !== 'public') return manual('Public repository identity could not be confirmed.')
   const name = info.full_name
   if (listed(names, name)) return reject('Already listed in BloodFolio.')
   if (name.toLowerCase() !== repo.toLowerCase() || info.archived || info.fork || info.disabled) {
@@ -49,7 +49,7 @@ export async function review(body, names, get) {
   for (const file of sources.sort((a,b)=>b.size-a.size).slice(0,3)) {
     const text = (await read(file)).replace(/\/\/.*$/gm,'').trim()
     if (text.length>=200 && /^namespace\s+[\w.]+/m.test(text) && /^(?:(?:pub|priv)\s+)?fn\s+\w+\s*\(/m.test(text)) {
-      return {decision:'approved', name, category, message:`Found a Blood package and source declarations in [${name}](https://github.com/${name}).`}
+      return {decision:'approved', name, category, id:info.node_id, message:`Found a Blood package and source declarations in [${name}](https://github.com/${name}).`}
     }
   }
   return manual('Could not confirm substantive Blood source in the sampled files.')
@@ -72,7 +72,7 @@ export async function processIssue(issue, repository, request) {
     const current = request(url)
     if (current.state!=='open' || current.body!==issue.body) return
     if (result.decision==='approved') {
-      projects[result.name] = result.category
+      projects[result.name] = {category:result.category, id:result.id}
       const content = Buffer.from(JSON.stringify(projects,null,2)+'\n').toString('base64')
       request(registry, '-X','PUT','-f',`sha=${file.sha}`,'-f',`content=${content}`,
         '-f',`message=List ${result.name} from submission #${issue.number}`)

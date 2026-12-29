@@ -15,7 +15,7 @@ Tools
 
 Blood generates the static directory. https://github.com/Team/App/blob/main/main.blood`.replaceAll('\n','\r\n')
 const blob = text => ({content:Buffer.from(text).toString('base64')})
-const info = {full_name:'Team/App',visibility:'public',description:'Example project'}
+const info = {full_name:'Team/App',node_id:'repo42',visibility:'public',description:'Example project'}
 const tree = ['package.blood','main.blood'].map(path=>({path,type:'blob',mode:'100644',size:500,sha:path}))
 function get(path) {
   if (path==='repos/Team/App') return info
@@ -32,7 +32,7 @@ test('rejects invalid URLs and duplicates without requesting source',async()=>{
   assert.equal((await review(body,['team/app'],assert.fail)).decision,'rejected')
 })
 test('uncertain matches stay open',async()=>{
-  for (const changes of [{fork:true},{archived:true},{visibility:'private'},{description:''}]) {
+  for (const changes of [{fork:true},{archived:true},{visibility:'private'},{description:''},{node_id:null}]) {
     assert.equal((await review(body,[],()=>({...info,...changes}))).decision,'manual')
   }
   for (const scan of [{tree,truncated:true},{tree:tree.slice(0,1)},{tree:tree.slice(1)}]) {
@@ -63,7 +63,7 @@ test('adds a qualifying project to the registry, comments and closes',async()=>{
   assert.ok(writes[0].path.endsWith('/contents/auto-projects.json'))
   assert.ok(writes[0].args.includes('sha=original'))
   const data = writes[0].args.find(arg=>arg.startsWith('content=')).slice(8)
-  assert.deepEqual(JSON.parse(Buffer.from(data,'base64')),{'Team/App':'Tools'})
+  assert.deepEqual(JSON.parse(Buffer.from(data,'base64')),{'Team/App':{category:'Tools',id:'repo42'}})
   assert.ok(writes[2].args.includes('state_reason=completed'))
 })
 test('handles edits, write conflicts and rejections',async()=>{

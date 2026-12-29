@@ -1,4 +1,4 @@
-const entries = [/*PROJECTS*/]
+const entries = JSON.parse(document.getElementById('data').textContent)
 // Use project artwork from upstream, never the repository owner's avatar.
 const logos = {
  'anomalyco/bloodshot': 'docs/brand/bloodshot-dark.svg',
@@ -20,6 +20,8 @@ const initials = {
  BloodPDF:'BP', Batatui:'BT', Hemoglobin:'HG', Retina:'RE'
 }
 const $ = selector => document.querySelector(selector)
+$('form').onsubmit = e=>e.preventDefault()
+$('dialog button').onclick = ()=>$('dialog').close()
 const views = [...document.querySelectorAll('#views button')]
 function setView(list) {
  $('#projects').classList.toggle('list',list)
@@ -66,7 +68,37 @@ const categories = ['All categories',...new Set(entries.map(e=>e.project.categor
 const categoryIndex = menu('#category',categories)
 const activity = ['All activity','Active','Recent','Quiet','Dormant','Archived']
 const activityIndex = menu('#activity',activity)
-const sortIndex = menu('#sort',['Latest commit','Most stars','Most issues','Most commits'])
+const sortIndex = menu('#sort',['Latest commit','Most stars','Most issues','Most commits','Trending','Recently added'])
+let favorites = new Set()
+try { favorites = new Set(JSON.parse(localStorage.getItem('favorites') || '[]')) } catch {}
+const saved = $('#saved')
+const onlySaved = ()=>saved.getAttribute('aria-pressed')==='true'
+saved.onclick = ()=>{
+ saved.setAttribute('aria-pressed',String(!onlySaved()))
+ render()
+}
+let noticeTimer
+function notify(text) {
+ clearTimeout(noticeTimer)
+ $('#notice').textContent = text
+ noticeTimer = setTimeout(()=>$('#notice').textContent='',2500)
+}
+const projectLink = p => `https://bloodfolio.com/#/${p.repo}`
+async function copyLink(p) {
+ const link = projectLink(p)
+ try {
+   await navigator.clipboard.writeText(link)
+ } catch {
+   const input = document.body.appendChild(document.createElement('textarea'))
+   input.value = link
+   input.style.position = 'fixed'
+   input.select()
+   let copied = false
+   try { copied = document.execCommand('copy') } catch {} finally { input.remove() }
+   if (!copied) return window.prompt('Copy project link',link)
+ }
+ notify('Project link copied')
+}
 const date = value => new Date(value).toISOString().slice(0,10)
 const day = value => new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const timestamp = value => `${day(value)}, ${date(value).slice(0,4)} · ${new Date(value).toISOString().slice(11,16)}`
@@ -97,13 +129,43 @@ if (entries.length) {
 function chart(p) {
  const chart = document.createElement('div')
  chart.className = 'chart'
+ chart.tabIndex = 0
+ chart.setAttribute('role','slider')
+ chart.setAttribute('aria-label',`${titleFor(p.repo)} daily commits`)
+ chart.setAttribute('aria-valuemin','1')
+ chart.setAttribute('aria-valuemax',p.daily.length)
  const peak = Math.max(1,...p.daily)
  p.daily.forEach((n,i)=>{
    const bar = chart.appendChild(document.createElement('i'))
-   bar.style.height = n ? `${Math.max(12,n/peak*100)}%` : '2px'
+   bar.style.setProperty('--bar',n ? `${Math.max(12,n/peak*100)}%` : '2px')
    if (!n) bar.className = 'flat'
-   bar.title = `${date(Date.parse(p.synced)-(13-i)*86400000)}: ${n} commits`
+   bar.onpointerenter = ()=>show(i)
+   bar.onpointerdown = ()=>show(i)
  })
+ let index = p.daily.length-1
+ function show(i) {
+   index = Math.max(0,Math.min(i,p.daily.length-1))
+   const n = p.daily[index]
+   const label = `${day(Date.parse(p.synced)-(13-index)*86400000)} · ${n} ${n===1?'commit':'commits'}`
+   chart.querySelector('.current')?.classList.remove('current')
+   chart.children[index].classList.add('current')
+   chart.dataset.tip = label
+   chart.setAttribute('aria-valuenow',index+1)
+   chart.setAttribute('aria-valuetext',label)
+ }
+ chart.onblur = chart.onpointerleave = ()=>{
+   delete chart.dataset.tip
+   chart.querySelector('.current')?.classList.remove('current')
+ }
+ chart.onfocus = ()=>show(index)
+ chart.onkeydown = e=>{
+   const positions = {ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index+1,ArrowDown:index-1,Home:0,End:13}
+   if (!Object.hasOwn(positions,e.key)) return
+   e.preventDefault()
+   show(positions[e.key])
+ }
+ show(index)
+ chart.onblur()
  return chart
 }
 function details({project:p,status}) {
@@ -134,14 +196,14 @@ function details({project:p,status}) {
  }
  const links = $('dialog nav')
  links.replaceChildren()
- for(const [label,href] of [['GitHub',url],['Pull requests',url+'/pulls'],['Website',p.repo==='bloodfolio/bloodfolio'?'':p.website]]) {
+ for(const [label,href] of [['GitHub',url],['Issues',p.enabled?url+'/issues':''],['Releases',p.release?url+'/releases':''],['Pull requests',url+'/pulls'],['Website',p.repo==='bloodfolio/bloodfolio'?'':p.website]]) {
    if (!/^https:\/\//i.test(href)) continue
    const a = links.appendChild(document.createElement('a'))
    a.href = href
    a.textContent = label+' ↗'
  }
  const permalink = links.appendChild(document.createElement('a'))
- permalink.href = 'https://bloodfolio.com/#/'+p.repo
+ permalink.href = projectLink(p)
  permalink.textContent = 'Permalink'
  if (!$('dialog').open) $('dialog').showModal()
 }
@@ -159,10 +221,18 @@ function render() {
  const category = categoryIndex()
  const state = activityIndex()
  const list = entries.filter(({project:p,status}) => (!category || p.category === categories[category])
+   && (!onlySaved() || favorites.has(p.repo))
    && (!state || status===activity[state])
    && `${p.repo} ${titleFor(p.repo)} ${p.description} ${p.category}`.toLowerCase().includes(term))
  const sort = sortIndex()
- list.sort(({project:a},{project:b}) => sort === 1 ? b.stars-a.stars : sort === 2 ? b.issues-a.issues : sort===3 ? total(b)-total(a) : Date.parse(b.commit)-Date.parse(a.commit))
+ const metrics = [p=>Date.parse(p.commit),p=>p.stars,p=>p.issues,total,
+   p=>p.baseline?p.stars-p.previous:-Infinity,p=>p.added]
+ const score = metrics[sort]
+ list.sort(({project:a},{project:b})=>score(b)-score(a) || Date.parse(b.commit)-Date.parse(a.commit))
+ const baseline = list.find(e=>e.project.baseline)?.project.baseline
+ $('#trend').hidden = sort!==4
+ $('#trend').textContent = baseline ? `Net star change since ${day(baseline)} · Projects without history appear last.` :
+   'Collecting daily star totals. Trending will appear after the next daily snapshot.'
  $('#projects').replaceChildren()
  for (const {project:p,status} of list) {
    const url = 'https://github.com/'+p.repo
@@ -194,7 +264,7 @@ function render() {
      icon.append(image)
    }
    find('b').textContent = title
-   find('.project small').textContent = '@'+p.repo.split('/')[0]+' · '+p.category
+   find('.project small').textContent = p.category
    find('p').textContent = p.description
    find('.state').classList.add(status)
    find('.state').textContent = status
@@ -209,14 +279,36 @@ function render() {
    find('.stars').href = url+'/stargazers'
    find('.stars').append(p.stars.toLocaleString('en-US'))
    find('.stars').setAttribute('aria-label',`${p.stars} stars`)
-   if (p.enabled) find('.issues').href = url+'/issues'
-   find('.issues').append(p.enabled ? `${p.issues.toLocaleString('en-US')} ${p.issues===1?'issue':'issues'}` : 'Issues off')
-   find('.version').href = p.release ? url+'/releases' : url
-   find('.version').textContent = p.release || 'GitHub ↗'
-   find('.version').title = p.published ? `${p.release} · ${date(p.published)}` : p.repo
+   const age = Date.parse(p.synced)-p.added*1000
+   find('.new').hidden = !p.added || age<0 || age>=7*86400000
+   find('.new').title = `Added to BloodFolio on ${date(p.added*1000)}`
+   if (sort===4 && p.baseline) {
+     const change = p.stars-p.previous
+     find('.change').textContent = change.toLocaleString('en-US',{signDisplay:'exceptZero'})
+     find('.change').classList.toggle('up',change>0)
+   }
+   const save = find('.save')
+   function updateSave() {
+     save.setAttribute('aria-pressed',String(favorites.has(p.repo)))
+     save.title = favorites.has(p.repo)?'Remove from favorites':'Add to favorites'
+     save.setAttribute('aria-label',`${save.title}: ${title}`)
+   }
+   updateSave()
+   save.onclick = ()=>{
+     if (favorites.has(p.repo)) favorites.delete(p.repo)
+     else favorites.add(p.repo)
+     try { localStorage.setItem('favorites',JSON.stringify([...favorites])) }
+     catch { notify('Favorites are available for this session only') }
+     updateSave()
+     if (onlySaved()) render()
+   }
+   find('.share').title = 'Copy project link'
+   find('.share').setAttribute('aria-label',`Copy link to ${title}`)
+   find('.share').onclick = ()=>copyLink(p)
    $('#projects').append(card)
  }
  $('#empty').hidden = list.length > 0
+ $('#empty').textContent = onlySaved() && !favorites.size ? 'No favorites yet. Use the bookmark on a project to save it.' : 'No matches. Try a different search or filter.'
  $('#count').textContent = `${list.length} of ${entries.length} projects · Dates in UTC`
 }
 $('#search').oninput = render

@@ -1,0 +1,25 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+
+const file = 'dist/index.html'
+const page = readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
+const app = readFileSync('app.js','utf8').replace(/\r\n?/g,'\n')
+const script = `\n${app}\n`
+assert.ok(page.includes(`<script>${script}</script>`))
+const data = page.match(/<script id="data" type="application\/json">([^<]*)<\/script>/)
+assert.ok(data, 'Expected a separate JSON data block')
+const rows = JSON.parse(data[1])
+assert.ok(rows.length > 0)
+for (const {project} of rows) {
+  assert.match(project.repo,/^[a-z0-9-]+\/[a-z0-9_.-]+$/i)
+  assert.equal(project.daily.length,14)
+  assert.ok(project.daily.every(Number.isSafeInteger))
+}
+const hash = createHash('sha256').update(script).digest('base64')
+const policy = [
+  "default-src 'none'", `script-src 'sha256-${hash}'`, "style-src 'unsafe-inline'",
+  'img-src data: https://raw.githubusercontent.com', "base-uri 'none'", "form-action 'none'"
+].join('; ')
+const tag = `<meta http-equiv="Content-Security-Policy" content="${policy}">`
+if (!page.includes(tag)) writeFileSync(file,page.replace('<meta charset="utf-8">',`$&\n${tag}`))

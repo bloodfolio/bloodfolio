@@ -15,6 +15,9 @@ One must have at least 200 characters, a namespace and a function declaration. T
 prove that the project builds. No submitted code is run. The bot records matches in `auto-projects.json`
 and closes the issue. The next successful hourly build includes them. Maintainers can remove entries
 there or override categories in `projects.json`.
+The automatic registry stores GitHub's repository ID alongside the category. A refresh skips
+automatic listings whose identity or public status no longer matches, including archived projects.
+Only curated projects can display external website links. Issue text never becomes page markup.
 Run `node --test scripts/submission.test.mjs` to test these checks without posting a comment.
 
 ## Activity
@@ -31,13 +34,19 @@ The `logos` map in `app.js` points to reviewed icon paths in public GitHub repos
 Browsers load them directly from `raw.githubusercontent.com` with lazy loading and no referrer.
 Choose a small SVG or PNG. Missing or blocked artwork falls back to a two-letter monogram.
 The decorative header respects reduced motion. Choose grid or list view; the browser remembers your preference.
+Bookmarks stay in browser storage. Use the bookmark filter to show favorites and the link button to copy a project URL.
+Move across a chart or focus it and use the arrow keys to inspect daily counts.
+New marks the first seven days after a project's first registry commit.
+Trending ranks net GitHub star changes against a common daily snapshot up to seven UTC days ago.
+GitHub Actions retains a rolling history in the `star-history` artifact. Projects without a baseline
+appear last. The first day has no ranking.
 GitHub Actions requests an hourly refresh;
 if a build fails, the previous snapshot stays online.
 
 ## Local build
 
 Install Blood 0.0.26 with Clang, PowerShell 7 and an authenticated GitHub CLI.
-Run `pwsh -File sync.ps1`, `blood test`, then `blood run`.
+With Node.js 22 or later, run `pwsh -File sync.ps1`, `blood test`, `blood run`, then `node scripts/prepare-page.mjs`.
 Open `dist/index.html` directly in Chrome or Edge. Some embedded file previews block external images.
 
 ## Source layout
@@ -47,6 +56,8 @@ Open `dist/index.html` directly in Chrome or Edge. Some embedded file previews b
 - `template.html` defines the markup, `styles.css` defines shared design tokens in `:root` and component styles,
   and `app.js` handles rendering and interaction.
 
-Run `blood run` after editing the sources. The generated HTML is overwritten on each build.
+After editing the sources, run `blood run` and `node scripts/prepare-page.mjs`. The final step checks the
+generated JSON and adds a Content Security Policy allowing only the bundled application script by hash.
+The generated HTML is overwritten on each build.
 
 Released under the MIT license.
