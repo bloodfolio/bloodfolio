@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
@@ -10,6 +10,15 @@ for (const asset of ['robots.txt','sitemap.xml','badge.svg']) {
   assert.equal(readFileSync(`dist/${asset}`,'utf8'),readFileSync(asset,'utf8'))
 }
 const page = readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
+const image = readFileSync('assets/social.png')
+assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+assert.equal(image.readUInt32BE(16),1200)
+assert.equal(image.readUInt32BE(20),600)
+assert.ok(image.length < 5_000_000)
+for (const tag of ['og:image','twitter:image']) {
+  assert.ok(page.includes(`"${tag}" content="https://bloodfolio.com/social.png"`))
+}
+copyFileSync('assets/social.png','dist/social.png')
 const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]
 assert.equal(scripts.length,1)
 const script = scripts[0][1]
