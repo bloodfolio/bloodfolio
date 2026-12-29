@@ -15,7 +15,17 @@ If your project uses a different layout, explain it in the issue. See the
 
 For a manually reviewed listing, add one `"owner/repository": "Category"` entry to `projects.json`.
 Avoid reformatting other entries: the first registry commit determines the New badge.
-Leave `auto-projects.json` to the submission workflow unless correcting a listing.
+The submission workflow creates one `listings/owner~repository.json` file per project.
+Keep filenames lowercase and preserve the canonical GitHub name inside the file.
+
+## Remove or restore a listing
+
+Delete only its JSON file in `listings/` through a pull request. For a curated project,
+remove its entry in `projects.json`. If both exist, remove both. Keep `listings/.gitkeep`
+so the directory remains available even when empty. The next successful deployment
+reflects the change. Revert the removal through a pull request to restore the listing.
+Keep the original bot discovery issue closed so the hourly search skips that repository.
+Manual submissions can still be reviewed. Removing a listing never changes the upstream repository.
 
 ## Change the site
 
