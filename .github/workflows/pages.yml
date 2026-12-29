@@ -14,9 +14,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - run: node --test scripts/submission.test.mjs
       - run: |
           curl -fsSL https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz -o "$RUNNER_TEMP/blood.tar.gz"
           cd "$RUNNER_TEMP"

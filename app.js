@@ -64,6 +64,8 @@ function menu(selector, labels) {
 }
 const categories = ['All categories',...new Set(entries.map(e=>e.project.category).sort())]
 const categoryIndex = menu('#category',categories)
+const activity = ['All activity','Active','Recent','Quiet','Dormant','Archived']
+const activityIndex = menu('#activity',activity)
 const sortIndex = menu('#sort',['Latest commit','Most stars','Most issues','Most commits'])
 const date = value => new Date(value).toISOString().slice(0,10)
 const day = value => new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
@@ -78,7 +80,18 @@ const relative = value => {
 const total = p => p.daily.reduce((a,b)=>a+b,0)
 if (entries.length) {
  const synced = entries[0].project.synced
- $('#sync').textContent = `${entries.length} projects · Synced ${timestamp(synced)} UTC`
+ $('#sync').textContent = `Synced ${timestamp(synced)} UTC`
+ const sum = metric => entries.reduce((count,{project})=>count+metric(project),0)
+ const since = Date.parse(date(synced))-13*86400000
+ for (const [value,label] of [
+   [entries.length,'Projects'],[sum(p=>p.stars),'GitHub stars'],
+   [sum(total),'Commits in 14 days'],
+   [sum(p=>Number(Date.parse(p.published)>=since)),'Projects with a release in 14 days']
+ ]) {
+   const stat = $('#overview').appendChild(document.createElement('div'))
+   stat.appendChild(document.createElement('b')).textContent = value.toLocaleString('en-US')
+   stat.append(label)
+ }
  $('#range').textContent = `Commit charts: ${day(Date.parse(synced)-13*86400000)} – ${day(synced)} (14 days) · All times UTC`
  $('#sync').title = new Date(synced).toUTCString()
 }
@@ -94,7 +107,15 @@ function chart(p) {
  })
  return chart
 }
-function details(p,url) {
+function details({project:p,status}) {
+ const url = 'https://github.com/'+p.repo
+ $('#health').className = `state ${status}`
+ $('#health').textContent = status
+ const days = p.daily.filter(n=>n>0).length
+ $('#maintenance').textContent = `${days} of 14 days with commits · ` +
+   (p.archived ? 'Repository archived' : p.enabled
+     ? `Issues: ${p.closed.toLocaleString('en-US')} closed overall · ${p.issues.toLocaleString('en-US')} open`
+     : 'Issue tracking disabled')
  $('#title').textContent = titleFor(p.repo)
  $('#owner').textContent = `@${p.repo.split('/')[0]} · ${p.category}`
  $('#description').textContent = p.description
@@ -106,7 +127,6 @@ function details(p,url) {
  for(const [key,value] of Object.entries({
    'Last commit (UTC)':timestamp(p.commit),'Latest release':p.release || 'None published',
    ...(p.published ? {'Published (UTC)':timestamp(p.published)} : {}),
-   'Open issues':p.enabled?p.issues:'Off','Closed issues':p.enabled?p.closed:'Off',
    'Open pull requests':p.pulls,'Forks':p.forks,'Stars':p.stars,
    'License':p.license && p.license!=='NOASSERTION'?p.license:'See repository'
  })) {
@@ -121,12 +141,26 @@ function details(p,url) {
    a.href = href
    a.textContent = label+' ↗'
  }
- $('dialog').showModal()
+ const permalink = links.appendChild(document.createElement('a'))
+ permalink.href = 'https://bloodfolio.com/#/'+p.repo
+ permalink.textContent = 'Permalink'
+ if (!$('dialog').open) $('dialog').showModal()
+}
+function openFromHash() {
+ const match = entries.find(({project})=>`#/${project.repo}`.toLowerCase()===location.hash.toLowerCase())
+ if (match) details(match)
+ else $('dialog').close()
+}
+window.addEventListener('hashchange',openFromHash)
+$('dialog').onclose = ()=>{
+ if (location.hash.startsWith('#/') && !$('dialog').open) history.replaceState(null,'',location.href.split('#')[0])
 }
 function render() {
  const term = $('#search').value.trim().toLowerCase()
  const category = categoryIndex()
- const list = entries.filter(({project:p}) => (!category || p.category === categories[category])
+ const state = activityIndex()
+ const list = entries.filter(({project:p,status}) => (!category || p.category === categories[category])
+   && (!state || status===activity[state])
    && `${p.repo} ${titleFor(p.repo)} ${p.description} ${p.category}`.toLowerCase().includes(term))
  const sort = sortIndex()
  list.sort(({project:a},{project:b}) => sort === 1 ? b.stars-a.stars : sort === 2 ? b.issues-a.issues : sort===3 ? total(b)-total(a) : Date.parse(b.commit)-Date.parse(a.commit))
@@ -135,7 +169,10 @@ function render() {
    const url = 'https://github.com/'+p.repo
    const card = $('#card').content.firstElementChild.cloneNode(true)
    const find = selector => card.querySelector(selector)
-   find('.project').onclick = ()=>details(p,url)
+   find('.project').onclick = ()=>{
+     details({project:p,status})
+     if (location.protocol==='https:' || location.protocol==='http:') history.pushState(null,'','#/'+p.repo)
+   }
    const icon = find('.avatar')
    const title = titleFor(p.repo)
    const fallback = icon.appendChild(document.createElement('em'))
@@ -185,3 +222,4 @@ function render() {
 }
 $('#search').oninput = render
 render()
+openFromHash()

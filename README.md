@@ -4,13 +4,19 @@ Discover apps built with Blood and track their GitHub activity, releases and ope
 [Submit a project](https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml)
 or add a public `owner/repo` and category to `projects.json` in a pull request.
 Maintainers check that the project uses Blood before merging. The directory never runs submitted code.
+Opening, editing or reopening a submission triggers a GitHub Actions comment. It checks visibility,
+duplicate listings, archive status and `.blood` filenames on the default branch. A manifest alone
+does not count. File names are only a hint: a maintainer reviews the source and merges `projects.json`.
+Run `node --test scripts/submission.test.mjs` to test these checks without posting a comment.
 
 ## Activity
 
 The last commit on the default branch determines the label: Active (under 7 days),
 Recent (7–30 days), Quiet (31–90 days), Dormant (over 90 days). Archived takes precedence.
 These labels describe commit frequency, not support commitments. Open issues exclude pull requests.
-A dash means GitHub has no latest published release. Each chart counts commits on the default
+Project health shows days with commits over the last 14 UTC days, issue totals and release information.
+The release statistic counts projects whose latest GitHub release was published in that window.
+Share a project with `https://bloodfolio.com/#/owner/repo`. Each chart counts commits on the default
 branch by UTC day, including today, scaled to the project's busiest day in that period.
 Select a project to view the latest commit message, issue counts, license and links.
 The `logos` map in `app.js` points to reviewed icon paths in public GitHub repositories.

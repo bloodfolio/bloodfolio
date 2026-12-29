@@ -1,0 +1,22 @@
+name: Check project submission
+on:
+  issues:
+    types: [opened, edited, reopened]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.event.issue.state == 'open' && (startsWith(github.event.issue.title, 'Project:') || contains(github.event.issue.body, '### Public GitHub repository'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node scripts/submission.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -3,6 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BloodFolio — Projects built with Blood</title>
+<link rel="canonical" href="https://bloodfolio.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bloodfolio.com/">
+<meta property="og:title" content="BloodFolio — Projects built with Blood">
+<meta property="og:description" content="Discover Blood projects and follow their commits, releases and maintenance on GitHub.">
 <meta name="description" content="Find projects built with Blood. Compare recent commits, GitHub releases, stars and open issues.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath fill='%23ff3656' d='M16 0C12 9 2 14 2 22a14 14 0 0 0 28 0C30 14 20 9 16 0'/%3E%3Cpath fill='none' stroke='%23101012' stroke-width='3' d='M2 23h9l3-7 4 12 3-6h9'/%3E%3C/svg%3E">
 <style>
@@ -35,9 +40,11 @@
    <use class="spark" href="#wave" stroke="#fff" stroke-width="6"/>
   </svg>
  </section>
+ <div id="overview" aria-label="Directory statistics" role="group"></div>
  <form onsubmit="return false">
   <input type="search" id="search" placeholder="Search projects…" aria-label="Search projects or authors">
   <details id="category" name="filters"><summary><span>All categories</span></summary><div role="group" aria-label="Category"></div></details>
+  <details id="activity" name="filters"><summary><span>All activity</span></summary><div role="group" aria-label="Activity"></div></details>
   <details id="sort" name="filters"><summary><span>Latest commit</span></summary><div role="group" aria-label="Sort by"></div></details>
   <div id="views" role="group" aria-label="Project layout">
    <button type="button" aria-label="Grid view" title="Grid view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
@@ -64,12 +71,14 @@
    </div>
   </article>
  </template>
- <p id="empty" hidden>No matches. Try a different name or category.</p>
+  <p id="empty" hidden>No matches. Try a different search or filter.</p>
 </main>
 <dialog aria-labelledby="title">
  <button aria-label="Close details" onclick="this.parentElement.close()">×</button>
  <h2 id="title"></h2><small id="owner"></small>
- <p id="description"></p>
+  <p id="description"></p>
+  <h3>Project health <span id="health" class="state"></span></h3>
+  <small id="maintenance"></small>
  <small id="history"></small><div id="bars"></div>
  <p id="message"></p><dl></dl><nav aria-label="Project links"></nav>
 </dialog>
