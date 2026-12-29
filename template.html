@@ -14,7 +14,7 @@ header{padding:22px 0;border-bottom:1px solid #303035}
 strong{display:flex;align-items:center;gap:9px;font-size:22px;letter-spacing:-1px}
 nav,footer,small{font:14px/1.55 Consolas,monospace}
 nav{gap:24px}
-.submit{background:#fa4357;color:#15080b;padding:10px 16px;border-radius:7px;font-weight:bold}
+.submit{background:#cc2340;color:#fff;padding:10px 16px;border-radius:7px;font-weight:bold}
 section{padding:46px 0 40px;position:relative}
 h1{font-size:clamp(36px,5vw,66px);letter-spacing:-.065em;line-height:1.08;margin:0 0 14px}
 p,small,footer{color:#aaaab4}
@@ -34,7 +34,7 @@ p{margin:0;max-width:540px;font-size:17px}
  #drop{animation:beat 4s ease-in-out infinite}
 }
 @media(prefers-reduced-motion:reduce){.trail,.spark{display:none}}
-.submit:hover{background:#ff6577;text-decoration:none}
+.submit:is(:hover,:focus-visible){background:#dc2844;text-decoration:none}
 :focus-visible{outline:2px solid #ff7585;outline-offset:3px}
 form{display:grid;grid-template-columns:1fr 174px 194px auto;gap:10px;margin-bottom:22px}
 input,summary,#views{border:1px solid #36363e;border-radius:10px;background:#19191d;padding:0 15px;min-width:0;height:46px;font:500 14px system-ui}
@@ -82,7 +82,7 @@ article p{font-size:14px;line-height:1.55;color:#c2c1ca;margin:18px 0;min-height
 .activity{margin-top:auto;font:13px/1.55 Consolas,monospace}
 .activity a,.metadata a{position:relative}
 .activity a:hover,.metadata a:hover{color:#ff8595}
-.activity .chart{width:42%;gap:3px;pointer-events:none;mask-image:linear-gradient(90deg,#0008,#000)}
+.activity .chart{margin:0;pointer-events:none;mask-image:linear-gradient(90deg,#0008,#000)}
 .activity i{flex:1}
 .metadata{padding-top:15px;margin-top:16px;border-top:1px solid #313136;font:13px/1.5 Consolas,monospace;color:#c1c1cb;gap:15px}
 .metadata a{display:inline-flex;align-items:center;gap:5px;min-width:0}
@@ -110,9 +110,7 @@ dt{color:#aaaab4}
 #sync{margin-top:16px;font-size:13px}
 #range{margin:-6px 0 16px;font:13px/1.5 system-ui;color:#aaaab4}
 .activity time{display:block;color:#b4b4be;font-size:12px}
-.activity .chart{margin:0}
 .volume{text-align:right;width:39%;font-size:12px}
-.volume .chart{width:100%}
 small{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 .Active{color:#71dcb3;background:#4be5a510}
 #projects.list{grid-template-columns:1fr;gap:0;border:1px solid #323238;border-radius:13px}
