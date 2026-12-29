@@ -4,6 +4,8 @@
   <a href="https://bloodfolio.com/"><strong>Explore the directory</strong></a> ·
   <a href="#list-your-project">List your project</a> ·
   <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="https://bloodfolio.com/terms.html">Terms of Use</a> ·
+  <a href="https://bloodfolio.com/terms.html#report">Report abuse</a> ·
   <a href="https://x.com/Bloodfolio">Follow on X</a>
 </p>
 
@@ -12,6 +14,9 @@ BloodFolio is an open-source directory of apps, tools and libraries built with
 in your category and save favorites in your browser. GitHub Actions refreshes the directory hourly.
 
 ## List your project
+
+Read the [Terms of Use](https://bloodfolio.com/terms.html) before submitting. A listing is not a security audit.
+Check software and its permissions before running it.
 
 **Add the GitHub topic `blood` to your public repository.** No installation or account on BloodFolio is needed.
 

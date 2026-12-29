@@ -1,0 +1,22 @@
+name: Report a listing
+description: Report abuse, request a correction or ask for removal. This report is public.
+title: "Listing report"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Do not include private data, credentials or harmful files.
+        For BloodFolio vulnerabilities, [report privately](https://github.com/bloodfolio/bloodfolio/security/advisories/new).
+  - type: input
+    id: listing
+    attributes:
+      label: Listing or repository URL
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What should we review?
+      description: Briefly describe your concern or removal request.
+    validations:
+      required: true

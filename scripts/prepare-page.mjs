@@ -3,6 +3,9 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const file = 'dist/index.html'
+const terms = readFileSync('dist/terms.html','utf8')
+assert.ok(terms.includes('id="report"') && terms.includes('security/advisories/new'))
+assert.ok(!terms.includes('/*TOKENS*/') && !/<script\b/i.test(terms))
 for (const asset of ['robots.txt','sitemap.xml','badge.svg']) {
   assert.equal(readFileSync(`dist/${asset}`,'utf8'),readFileSync(asset,'utf8'))
 }

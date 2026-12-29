@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   discover:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.PAUSE_SUBMISSIONS != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
