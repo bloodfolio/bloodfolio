@@ -3,7 +3,7 @@
 ## Submit a project
 
 Use [Submit project](https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml).
-Include a public repository, a category and a link to the Blood source. The [listing rules](README.md)
+Paste the public repository URL and click Create. The [listing rules](README.md)
 explain when a maintainer needs to review a submission.
 
 For a manually reviewed listing, add one `"owner/repository": "Category"` entry to `projects.json`.

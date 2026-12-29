@@ -9,6 +9,27 @@ const manual = message => ({decision:'manual', message})
 const reject = message => ({decision:'rejected', message})
 const decode = blob => Buffer.from(blob.content, 'base64').toString('utf8')
 const listed = (names, repo) => names.some(name=>name.toLowerCase()===repo.toLowerCase())
+const rules = [
+  ['Libraries', /\b(librar(?:y|ies)|sdk|component library|ui components|bindings|framework)\b/],
+  ['Browser', /\b(web browser|browser engine)\b/],
+  ['Games', /\b(games?|gaming|game engine)\b/],
+  ['Mobile', /\b(mobile|android|ios)\b/],
+  ['Video', /\b(video|film|video editing)\b/],
+  ['Graphics', /\b(graphics|renderer|rendering)\b/],
+  ['Design', /\b(design|prototyping)\b/],
+  ['Directory', /\b(directory|catalog)\b/],
+  ['Language', /\b(compiler|interpreter)\b/],
+  ['Tools', /\b(tools?|cli|editor|terminal|utility|command line)\b/]
+]
+
+function inferCategory(info) {
+  for (const value of [(info.topics || []).join(' '),info.description]) {
+    const words = value.toLowerCase().replaceAll('-',' ')
+    const match = rules.find(([,pattern])=>pattern.test(words))
+    if (match) return match[0]
+  }
+  return 'Other'
+}
 
 export async function review(body, names, get) {
   const sections = body.replaceAll('\r','').split(/^### (.+)$/m)
@@ -28,13 +49,9 @@ export async function review(body, names, get) {
   if (name.toLowerCase() !== repo.toLowerCase() || info.archived || info.fork || info.disabled) {
     return manual('Moved, archived, disabled or forked repository. Please check its status and origin.')
   }
-  const category = field('Category')
-  const details = field('How does the project use Blood?')
-  const sourceLink = `https://github.com/${name}/`.toLowerCase()
-  if (!categories.has(category) || !info.description?.trim() ||
-      details.replace(/https?:\/\/\S+/g,'').trim().length < 20 || !details.toLowerCase().includes(sourceLink)) {
-    return manual('Check the category, GitHub description, explanation and link to the project source.')
-  }
+  if (!info.description?.trim()) return manual('The GitHub repository needs a description.')
+  const legacy = field('Category')
+  const category = categories.has(legacy) ? legacy : inferCategory(info)
   const tree = await get(`repos/${name}/git/trees/HEAD?recursive=1`)
   if (!tree || tree.truncated) return manual('Incomplete file scan.')
   const files = tree.tree.filter(f=>f.type==='blob' && /^100(644|755)$/.test(f.mode) && f.size>0 && f.size<=262144)
@@ -49,7 +66,7 @@ export async function review(body, names, get) {
   for (const file of sources.sort((a,b)=>b.size-a.size).slice(0,3)) {
     const text = (await read(file)).replace(/\/\/.*$/gm,'').trim()
     if (text.length>=200 && /^namespace\s+[\w.]+/m.test(text) && /^(?:(?:pub|priv)\s+)?fn\s+\w+\s*\(/m.test(text)) {
-      return {decision:'approved', name, category, id:info.node_id, message:`Found a Blood package and source declarations in [${name}](https://github.com/${name}).`}
+      return {decision:'approved', name, category, id:info.node_id, message:`Found a Blood package and source declarations in [${name}](https://github.com/${name}). Category: ${category}.`}
     }
   }
   return manual('Could not confirm substantive Blood source in the sampled files.')
@@ -94,7 +111,8 @@ export async function processIssue(issue, repository, request) {
   }
   if (result.decision !== 'manual') {
     const reason = result.decision==='approved' ? 'completed' : 'not_planned'
-    request(url,'-X','PATCH','-f','state=closed','-f',`state_reason=${reason}`)
+    const title = result.name && issue.title==='Project submission' ? ['-f',`title=Project: ${result.name}`] : []
+    request(url,'-X','PATCH','-f','state=closed','-f',`state_reason=${reason}`,...title)
   }
 }
 

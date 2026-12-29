@@ -1,6 +1,7 @@
 const entries = JSON.parse(document.getElementById('data').textContent)
 // Use project artwork from upstream, never the repository owner's avatar.
 const logos = {
+ 'rishabhx29/serumui': 'site/assets/icon-dark.svg',
  'anomalyco/bloodshot': 'docs/brand/bloodshot-dark.svg',
  'R44VC0RP/bleed': 'web/public/brand/icon-192.png',
  'R44VC0RP/bloom': 'art/logo.png',
@@ -11,6 +12,7 @@ const logos = {
  'G-man3207/Hemoglobin': 'brand/icon.svg'
 }
 const names = {
+ serumui:'SerumUI',
  bloodfolio:'BloodFolio', bloodshot:'Bloodshot', bleed:'Bleed', bloom:'Bloom',
  blood:'Blood', 'blood-native':'Blood Native', batatui:'Batatui', retina:'Retina', bloodpdf:'BloodPDF'
 }

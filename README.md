@@ -8,8 +8,9 @@ Opening, editing or reopening a submission triggers a GitHub Actions check. Inva
 and duplicates close automatically. Unreachable repositories, forks, archived projects, incomplete
 forms and uncertain scans remain open for review. Correct a rejected submission and reopen it to retry.
 
-Automatic listings require a public, non-fork project with a description, category, explanation
-(20 characters excluding links), a repository source link and a root `package.blood` with a package name.
+Paste just the public GitHub repository URL and click Create. GitHub provides the repository name,
+description and activity. The bot infers a category from topics, then description, defaulting to Other.
+Automatic listings require a public, non-fork project with a description and a root `package.blood` with a package name.
 The check reads up to three of the largest eligible `.blood` files (root or `src/`, up to 256 KiB each).
 One must have at least 200 characters, a namespace and a function declaration. This heuristic cannot
 prove that the project builds. No submitted code is run. The bot records matches in `auto-projects.json`

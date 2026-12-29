@@ -40,7 +40,15 @@ test('uncertain matches stay open',async()=>{
   }
   const stub = p=>p.endsWith('/main.blood')?blob('namespace app\nfn placeholder() {}'):get(p)
   assert.equal((await review(body,[],stub)).decision,'manual')
-  assert.equal((await review(body.replace('Tools',''),[],get)).decision,'manual')
+})
+test('a single repository link is enough; GitHub topics take priority',async()=>{
+  const form = '### Public GitHub repository\n\nhttps://github.com/Team/App'
+  const result = await review(form,[],p=>p==='repos/Team/App'
+    ? {...info,topics:['blood','component-library','design-system'],description:'UI design tool'}:get(p))
+  assert.equal(result.decision,'approved')
+  assert.equal(result.category,'Libraries')
+  assert.equal((await review(form,[],get)).category,'Other')
+  assert.equal((await review(form,[],p=>p==='repos/Team/App'?{...info,description:'Command-line tool'}:get(p))).category,'Tools')
 })
 const issue = {number:42,body,state:'open'}
 async function simulate({text=body, conflict=false, edited=false}={}) {
