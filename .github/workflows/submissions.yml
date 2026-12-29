@@ -3,14 +3,14 @@ on:
   issues:
     types: [opened, edited, reopened]
 permissions:
-  contents: read
+  contents: write
   issues: write
 concurrency:
   group: submission-${{ github.event.issue.number }}
   cancel-in-progress: true
 jobs:
   review:
-    if: github.event.issue.state == 'open' && (startsWith(github.event.issue.title, 'Project:') || contains(github.event.issue.body, '### Public GitHub repository'))
+    if: github.event.issue.state == 'open' && contains(github.event.issue.body, '### Public GitHub repository')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:

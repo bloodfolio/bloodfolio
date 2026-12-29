@@ -1,6 +1,11 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $projects = Get-Content projects.json -Raw | ConvertFrom-Json -AsHashtable
+$automatic = Get-Content auto-projects.json -Raw | ConvertFrom-Json -AsHashtable
+$curated = @($projects.Keys)
+foreach ($key in $automatic.Keys) {
+    if ($key -notin $curated) { $projects[$key] = $automatic[$key] }
+}
 $query = @'
 query($owner:String!, $name:String!) {
   repository(owner:$owner, name:$name) {
@@ -25,9 +30,16 @@ $rows = foreach ($repo in $projects.Keys) {
     if ($repo -notmatch '^[\w.-]+/[\w.-]+$') { throw "Invalid repository: $repo" }
     $owner, $name = $repo.Split('/')
     $raw = gh api graphql -f query=$query -f owner=$owner -f name=$name
-    if ($LASTEXITCODE) { throw "GitHub query failed for $repo" }
+    if ($LASTEXITCODE) {
+        if ($repo -notin $curated) { Write-Warning "Skipping unavailable submission: $repo"; continue }
+        throw "GitHub query failed for $repo"
+    }
     $r = ($raw | ConvertFrom-Json -AsHashtable).data.repository
     $date = $r.defaultBranchRef.target.committedDate
+    if ($repo -notin $curated -and (!$date -or $r.nameWithOwner -ne $repo)) {
+        Write-Warning "Skipping empty or moved submission: $repo"
+        continue
+    }
     if (!$date) { throw "No default branch commit: $repo" }
     [ordered]@{
         repo = $r.nameWithOwner

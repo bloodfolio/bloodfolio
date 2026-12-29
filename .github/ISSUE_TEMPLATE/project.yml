@@ -1,5 +1,5 @@
 name: Submit a Blood project
-description: Suggest a public repository for the directory. A maintainer reviews each submission.
+description: Suggest a public repository. Clear matches are listed automatically; other projects go to review.
 title: "Project: "
 body:
   - type: input
@@ -9,15 +9,17 @@ body:
       placeholder: https://github.com/owner/project
     validations:
       required: true
-  - type: input
+  - type: dropdown
     id: category
     attributes:
       label: Category
-      placeholder: Developer tools
+      options: [Browser, Design, Directory, Games, Graphics, Language, Libraries, Mobile, Video, Tools, Other]
+    validations:
+      required: true
   - type: textarea
     id: details
     attributes:
       label: How does the project use Blood?
-      description: Include a link to the Blood source or package and an optional demo.
+      description: Describe what Blood powers and include a GitHub link to the source in this repository.
     validations:
       required: true

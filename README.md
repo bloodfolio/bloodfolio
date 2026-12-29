@@ -4,9 +4,17 @@ Discover apps built with Blood and track their GitHub activity, releases and ope
 [Submit a project](https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml)
 or add a public `owner/repo` and category to `projects.json` in a pull request.
 Maintainers check that the project uses Blood before merging. The directory never runs submitted code.
-Opening, editing or reopening a submission triggers a GitHub Actions comment. It checks visibility,
-duplicate listings, archive status and `.blood` filenames on the default branch. A manifest alone
-does not count. File names are only a hint: a maintainer reviews the source and merges `projects.json`.
+Opening, editing or reopening a submission triggers a GitHub Actions check. Invalid URL formats
+and duplicates close automatically. Unreachable repositories, forks, archived projects, incomplete
+forms and uncertain scans remain open for review. Correct a rejected submission and reopen it to retry.
+
+Automatic listings require a public, non-fork project with a description, category, explanation
+(20 characters excluding links), a repository source link and a root `package.blood` with a package name.
+The check reads up to three of the largest eligible `.blood` files (root or `src/`, up to 256 KiB each).
+One must have at least 200 characters, a namespace and a function declaration. This heuristic cannot
+prove that the project builds. No submitted code is run. The bot records matches in `auto-projects.json`
+and closes the issue. The next successful hourly build includes them. Maintainers can remove entries
+there or override categories in `projects.json`.
 Run `node --test scripts/submission.test.mjs` to test these checks without posting a comment.
 
 ## Activity
@@ -34,7 +42,7 @@ Open `dist/index.html` directly in Chrome or Edge. Some embedded file previews b
 
 ## Source layout
 
-- `sync.ps1` fetches GitHub metadata for `projects.json` into `snapshot.json`.
+- `sync.ps1` fetches GitHub metadata for `projects.json` and `auto-projects.json` into `snapshot.json`.
 - `main.blood` classifies activity and builds `dist/index.html` from the snapshot and UI sources.
 - `template.html` defines the markup, `styles.css` defines shared design tokens in `:root` and component styles,
   and `app.js` handles rendering and interaction.

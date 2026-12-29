@@ -3,49 +3,102 @@ import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 
 const marker = '<!-- bloodfolio-submission -->'
+const categories = new Set('Browser Design Directory Games Graphics Language Libraries Mobile Video Tools Other'.split(' '))
 const repoPattern = /^https:\/\/github\.com\/([a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100})\/?$/i
+const manual = message => ({decision:'manual', message})
+const reject = message => ({decision:'rejected', message})
+const decode = blob => Buffer.from(blob.content, 'base64').toString('utf8')
+const listed = (names, repo) => names.some(name=>name.toLowerCase()===repo.toLowerCase())
 
-export async function review(body, listed, get) {
-  const field = body?.split(/^### Public GitHub repository[ \t]*\r?$/m)[1]?.split(/^### /m)[0].trim()
-  const repo = field?.match(repoPattern)?.[1]?.replace(/\.git$/i, '')
-  if (!repo || /^\.*$/.test(repo.split('/')[1])) return 'Enter a public repository URL in the form `https://github.com/owner/repo`.'
+export async function review(body, names, get) {
+  const sections = body.replaceAll('\r','').split(/^### (.+)$/m)
+  const field = label => {
+    const index = sections.findIndex((value,i)=>i%2===1 && value===label)
+    return index<0 ? '' : sections[index+1].trim()
+  }
+  const repo = field('Public GitHub repository').match(repoPattern)?.[1]?.replace(/\.git$/i, '')
+  if (!repo || /^\.*$/.test(repo.split('/')[1])) {
+    return reject('Use a public URL in the form `https://github.com/owner/repo`. Correct it and reopen this issue.')
+  }
+  if (listed(names, repo)) return reject('Already listed in BloodFolio.')
   const info = await get(`repos/${repo}`)
-  if (!info || info.private) return 'Repository unavailable. Check the URL and public visibility.'
+  if (!info || info.private || info.visibility !== 'public') return manual('Public visibility could not be confirmed.')
   const name = info.full_name
-  const results = [`Public repository: [${name}](https://github.com/${name})`]
-  if (listed.some(item => item.toLowerCase() === name.toLowerCase())) results.push('Already listed in BloodFolio.')
-  if (info.archived) results.push('This repository is archived.')
+  if (listed(names, name)) return reject('Already listed in BloodFolio.')
+  if (name.toLowerCase() !== repo.toLowerCase() || info.archived || info.fork || info.disabled) {
+    return manual('Moved, archived, disabled or forked repository. Please check its status and origin.')
+  }
+  const category = field('Category')
+  const details = field('How does the project use Blood?')
+  const sourceLink = `https://github.com/${name}/`.toLowerCase()
+  if (!categories.has(category) || !info.description?.trim() ||
+      details.replace(/https?:\/\/\S+/g,'').trim().length < 20 || !details.toLowerCase().includes(sourceLink)) {
+    return manual('Check the category, GitHub description, explanation and link to the project source.')
+  }
   const tree = await get(`repos/${name}/git/trees/HEAD?recursive=1`)
-  const files = tree?.tree.filter(item => item.type === 'blob' && item.mode !== '120000' && item.path.endsWith('.blood')) || []
-  const sources = files.filter(item => !item.path.endsWith('/package.blood') && item.path !== 'package.blood')
-  results.push(sources.length
-    ? `Blood source candidates: ${sources.length}${tree.truncated ? '+' : ''} on the default branch.`
-    : !tree || tree.truncated ? 'File scan incomplete. Please verify the source manually.'
-    : 'No `.blood` source files found beyond any package manifests. Please link to the source.')
-  return results.join('\n\n')
+  if (!tree || tree.truncated) return manual('Incomplete file scan.')
+  const files = tree.tree.filter(f=>f.type==='blob' && /^100(644|755)$/.test(f.mode) && f.size>0 && f.size<=262144)
+  const manifest = files.find(f=>f.path==='package.blood')
+  const sources = files.filter(f=>/^(?:src\/.*|[^/]+)\.blood$/.test(f.path) && !/(^|\/)package\.blood$/.test(f.path))
+  if (!manifest || !sources.length) return manual('Could not confirm a root package and Blood source files.')
+  const read = async file => decode(await get(`repos/${name}/git/blobs/${file.sha}`))
+  const config = await read(manifest)
+  if (!/^\s*Package\s*\{/.test(config) || !/\bname\s*:\s*"[^"]+"/.test(config)) {
+    return manual('Check the Blood package manifest.')
+  }
+  for (const file of sources.sort((a,b)=>b.size-a.size).slice(0,3)) {
+    const text = (await read(file)).replace(/\/\/.*$/gm,'').trim()
+    if (text.length>=200 && /^namespace\s+[\w.]+/m.test(text) && /^(?:(?:pub|priv)\s+)?fn\s+\w+\s*\(/m.test(text)) {
+      return {decision:'approved', name, category, message:`Found a Blood package and source declarations in [${name}](https://github.com/${name}).`}
+    }
+  }
+  return manual('Could not confirm substantive Blood source in the sampled files.')
 }
 
 function api(path, ...args) {
   return JSON.parse(execFileSync('gh', ['api', path, ...args], {encoding:'utf8', maxBuffer:64 * 1024 * 1024}))
 }
 
-async function main() {
-  const {issue} = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
-  const listed = Object.keys(JSON.parse(readFileSync('projects.json', 'utf8')))
+export async function processIssue(issue, repository, request) {
+  const base = `repos/${repository}`
+  const url = `${base}/issues/${issue.number}`
+  const registry = `${base}/contents/auto-projects.json`
   let result
   try {
-    result = await review(issue.body, listed, path => api(path))
+    const curated = JSON.parse(decode(request(`${base}/contents/projects.json`)))
+    const file = request(registry)
+    const projects = JSON.parse(decode(file))
+    result = await review(issue.body, [...Object.keys(curated), ...Object.keys(projects)], request)
+    const current = request(url)
+    if (current.state!=='open' || current.body!==issue.body) return
+    if (result.decision==='approved') {
+      projects[result.name] = result.category
+      const content = Buffer.from(JSON.stringify(projects,null,2)+'\n').toString('base64')
+      request(registry, '-X','PUT','-f',`sha=${file.sha}`,'-f',`content=${content}`,
+        '-f',`message=List ${result.name} from submission #${issue.number}`)
+    }
   } catch {
-    result = 'Could not complete the GitHub check. Verify the URL and visibility, or retry later.'
+    result = manual('The GitHub check or directory update could not complete. Verify the repository and retry.')
   }
-  const body = `${marker}\n### Submission check\n\n${result}\n\nA maintainer must verify Blood usage and approve any listing.`
-  const base = `repos/${process.env.GITHUB_REPOSITORY}/issues`
-  const comments = `${base}/${issue.number}/comments`
-  const prior = api(comments, '--paginate', '--slurp').flat().find(c =>
+  const outcome = {
+    approved:'Approved. The project will appear after the next successful directory refresh.',
+    rejected:'Not added. Closing this submission.',
+    manual:'Pending maintainer review. No automatic changes were made to the directory.'
+  }
+  const body = `${marker}\n### Submission check\n\n${result.message}\n\n${outcome[result.decision]}`
+  const comments = `${url}/comments`
+  const prior = request(comments, '--paginate', '--slurp').flat().find(c =>
     c.user.login === 'github-actions[bot]' && c.body.startsWith(marker))
   if (prior?.body !== body) {
-    api(prior ? `${base}/comments/${prior.id}` : comments, '-X', prior ? 'PATCH' : 'POST', '-f', `body=${body}`)
+    request(prior ? `${base}/issues/comments/${prior.id}` : comments, '-X', prior ? 'PATCH' : 'POST', '-f', `body=${body}`)
+  }
+  if (result.decision !== 'manual') {
+    const reason = result.decision==='approved' ? 'completed' : 'not_planned'
+    request(url,'-X','PATCH','-f','state=closed','-f',`state_reason=${reason}`)
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const {issue} = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'))
+  await processIssue(issue, process.env.GITHUB_REPOSITORY, api)
+}
