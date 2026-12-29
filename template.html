@@ -3,6 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BloodFolio — Projects built with Blood</title>
+<meta name="description" content="Find projects built with Blood. Compare recent commits, GitHub releases, stars and open issues.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath fill='%23ff3656' d='M16 0C12 9 2 14 2 22a14 14 0 0 0 28 0C30 14 20 9 16 0'/%3E%3Cpath fill='none' stroke='%23101012' stroke-width='3' d='M2 23h9l3-7 4 12 3-6h9'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 body{margin:auto;width:min(1120px,92%);background:#101012;color:#f7f5f4;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
@@ -17,73 +19,218 @@ section{padding:46px 0 40px;position:relative}
 h1{font-size:clamp(36px,5vw,66px);letter-spacing:-.065em;line-height:1.08;margin:0 0 14px}
 p,small,th,footer{color:#aaaab4}
 p{margin:0;max-width:540px;font-size:17px}
-#pulse{width:37%;height:auto}
+#pulse{width:43%;height:auto;flex:none;background:radial-gradient(ellipse,#a0112a28,transparent 70%);mask-image:linear-gradient(90deg,transparent,#000 9% 92%,transparent)}
+#pulse use{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.echo{stroke:#ff304f;stroke-width:.7;opacity:.28}
+.trail,.spark{stroke-dasharray:0 200}
+@keyframes sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-112}}
+@keyframes beat{
+ 0%,20%,33%,64%,77%,100%{transform:scale(1);filter:drop-shadow(0 0 3px #ff244337)}
+ 24%,68%{transform:scale(1.16);filter:drop-shadow(0 0 8px #ff2443b0)}
+ 28%,72%{transform:scale(.96)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .trail{stroke-dasharray:11 189;animation:sweep 4s linear -.39s infinite}
+ .spark{stroke-dasharray:.22 199.78;animation:sweep 4s linear infinite}
+ #drop{animation:beat 4s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){.trail,.spark{display:none}}
+body.paused :is(#drop,.trail,.spark){animation-play-state:paused}
+#motion{position:absolute;right:0;bottom:20px;display:grid;place-items:center;background:#19191d;color:#c1bec5;border:1px solid #38383e;border-radius:50%;width:32px;height:32px;cursor:pointer}
+#motion:hover{color:white;border-color:#ff5268}
+#motion[aria-pressed=true] path{d:path("M5 3L14 9L5 15Z")}
+@media(prefers-reduced-motion:reduce){#motion{display:none}}
+.submit:hover{background:#ff6577;text-decoration:none}
+:focus-visible{outline:2px solid #ff7585;outline-offset:3px}
 form{display:flex;gap:10px;margin-bottom:22px}
 input,select{border:1px solid #38383e;border-radius:7px;background:#19191d;padding:11px 14px;min-width:0}
 input{flex:1}
 table{width:100%;border-collapse:collapse;text-align:left}
 td,th{padding:20px 10px;border-bottom:1px solid #303035}
-th{padding-block:10px}
-td:first-child{width:42%;padding-left:0}
+th{padding-block:10px;background:#18181b}
+th:first-child{border-radius:6px 0 0 6px}
+th:last-child{border-radius:0 6px 6px 0}
+td:first-child p{margin-right:16px}
+td:first-child{width:36%;padding-left:0}
 td:last-child,th:last-child{text-align:right}
 tr:hover td{background:#18181c}
 b{font:600 19px system-ui;letter-spacing:-.5px}
+button{cursor:pointer;color:inherit}
+.project{background:none;border:0;padding:0;text-align:left;display:flex;gap:10px;align-items:center}
+.project:hover b{color:#ff7585}
+.avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#38222a;color:#ff96a5;font-weight:bold;flex:none;overflow:hidden}
+.avatar img,.avatar em{grid-area:1/1;font-style:normal}
+.avatar img{width:34px;height:34px}
+.project small{margin:0}
+.chart{display:flex;gap:3px;align-items:end;height:34px;margin:4px 0}
+.chart i{width:5px;border-radius:2px 2px 0 0;background:#ff5368}
+.chart i:hover{background:white}
+.chart i.flat{background:#45454c}
+dialog{width:min(500px,92%);background:#17171b;color:inherit;border:1px solid #414149;border-radius:16px;padding:26px;overflow-wrap:anywhere}
+dialog::backdrop{background:#06060ac9;backdrop-filter:blur(5px)}
+dialog button{float:right;background:#29292e;border:0;border-radius:50%;font-size:20px;width:34px;height:34px}
+dialog h2{margin:0 42px 5px 0;letter-spacing:-1px}
+dialog p{font-size:15px;margin:16px 0;color:#d6d6da}
+dialog .chart{height:65px}
+dialog i{flex:1}
+dialog a{color:#ff8595}
+dialog nav{justify-content:start;flex-wrap:wrap;gap:16px}
+dialog nav a:first-child{display:inline}
+dialog dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px}
+dd{text-align:right;margin:0}
+dt{color:#aaaab4}
+#sync{margin-top:16px;font-size:13px}
+@media(min-width:781px) and (max-width:960px){td,th{padding-inline:5px;font-size:12px}.chart{gap:2px}.chart i{width:4px}}
 small{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 td p{font:14px/1.5 system-ui;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-td span{color:#ff7585}
+td span{display:block;color:#ff7585;font-size:12px;margin-top:4px}
 .Active{color:#71dcb3}
 footer{padding:28px 0;flex-wrap:wrap}
 @media(max-width:780px){
- #pulse,thead,nav>a:first-child{display:none}
- section{padding:34px 0}
+ thead,nav>a:first-child{display:none}
+ section{padding:32px 0 18px;display:block}
+ #pulse{display:block;width:min(100%,420px);margin:12px auto 0}
+ #motion{bottom:16px}
+ strong{font-size:20px;gap:6px}
  form{flex-wrap:wrap}input{flex-basis:100%}select{flex:1;padding:10px 6px}
  table,tbody{display:block}
  tr{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #38383e;padding:22px 0}
  td,td:last-child{padding:0;border:0;text-align:left;overflow-wrap:anywhere}
  td:first-child{grid-column:1/-1;width:auto}
+ td:nth-child(2){grid-column:1/-1}
+ td:nth-child(2) .chart i{flex:1}
  td[data-label]:before{content:attr(data-label);display:block;color:#aaaab4;font-size:12px}
  .submit{font-size:12px;padding:9px}
 }
 </style>
 <header>
- <strong><svg width="25" height="32" viewBox="0 0 25 32" aria-hidden="true"><path fill="#fa4357" d="M12 0C9 8 0 14 0 20a12 12 0 0 0 24 0C24 14 15 8 12 0"/><path stroke="#101012" stroke-width="2" fill="none" d="M0 21h7l3-5 4 9 3-5h8"/></svg>BloodFolio</strong>
+ <strong><svg id="drop" width="30" height="36" viewBox="0 0 30 36" aria-hidden="true">
+  <defs><radialGradient id="ruby" cx="33%" cy="42%" r="68%"><stop stop-color="#ff8590"/><stop offset=".5" stop-color="#ff294d"/><stop offset=".87" stop-color="#bd0028"/><stop offset="1" stop-color="#ff4b60"/></radialGradient></defs>
+  <path fill="url(#ruby)" d="M15 1C11 10 1 15 1 22a14 14 0 0 0 28 0C29 15 19 10 15 1"/>
+  <path stroke="#ffcbce" stroke-linecap="round" stroke-width="1.6" fill="none" d="M6 18Q7 15 11 12"/>
+  <path stroke="#101012" stroke-linejoin="round" stroke-width="2.2" fill="none" d="M0 23h10l3-6 4 11 3-6h10"/>
+ </svg>BloodFolio</strong>
  <nav><a href="https://github.com/bloodfolio/bloodfolio">GitHub ↗</a>
  <a class="submit" href="https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml">+ Submit project</a></nav>
 </header>
 <main>
  <section>
-  <div><h1>Built with Blood</h1><p>Explore community projects and track their latest commits, releases and open issues on GitHub.</p></div>
-  <svg id="pulse" viewBox="0 0 400 130" aria-hidden="true">
-   <defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#60323b"/></pattern></defs>
-   <path fill="url(#dots)" d="M0 0h400v130H0z"/>
-   <path fill="none" stroke="#fa4357" stroke-width="3" stroke-linejoin="round" d="M0 75H55l10-12 12 12h42l9 12 14-72 13 100 11-40h30q14-28 28 0h55l8-12 9 12h18l9 12 11-61 12 80 11-31h31"/>
-   <circle cx="388" cy="75" r="5" fill="#fa4357"/>
+  <div><h1>Built with Blood</h1><p>Explore the Blood ecosystem. Select a project to see its latest commit, release and activity on GitHub.</p><small id="sync"></small></div>
+  <svg id="pulse" viewBox="0 0 460 164" aria-hidden="true">
+   <defs>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".95" fill="#65303c"/></pattern>
+    <path id="wave" pathLength="100" d="M0 88H42C54 88 54 73 64 73S74 88 86 88H102L112 101 128 17 144 141 158 88H174C193 88 191 59 210 59S227 88 249 88H264C279 88 277 75 288 75S298 88 308 88H322L332 101 348 17 364 141 378 88H394C413 88 411 59 430 59S447 88 460 88"/>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+   </defs>
+   <path fill="url(#dots)" d="M0 0h460v164H0z"/>
+   <g class="echo">
+    <use href="#wave" transform="translate(-18 35) scale(1 .6)"/>
+    <use href="#wave" transform="translate(-12 23) scale(1 .74)"/>
+    <use href="#wave" transform="translate(-6 11) scale(1 .87)"/>
+    <use href="#wave" transform="translate(6 11) scale(1 .87)"/>
+    <use href="#wave" transform="translate(12 23) scale(1 .74)"/>
+    <use href="#wave" transform="translate(18 35) scale(1 .6)"/>
+   </g>
+   <use href="#wave" stroke="#ff113d" stroke-width="5" filter="url(#glow)" opacity=".52"/>
+   <use href="#wave" stroke="#fa3554" stroke-width="2.4"/>
+   <use class="trail" href="#wave" stroke="#ff234b" stroke-width="10" filter="url(#glow)"/>
+   <use class="trail" href="#wave" stroke="#ffabb1" stroke-width="2.6"/>
+   <use class="spark" href="#wave" stroke="#fff" stroke-width="6"/>
   </svg>
+  <button id="motion" type="button" aria-label="Pause animations" aria-pressed="false" title="Pause animations">
+   <svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 3h3v12H4zM11 3h3v12h-3z"/></svg>
+  </button>
  </section>
  <form onsubmit="return false">
   <input type="search" id="search" placeholder="Search projects or developers" aria-label="Search projects or developers">
   <select id="category" aria-label="Category"><option value="">All categories</option></select>
-  <select id="sort" aria-label="Sort projects"><option>Latest commit</option><option>Most stars</option><option>Most issues</option></select>
+  <select id="sort" aria-label="Sort projects"><option>Latest commit</option><option>Most stars</option><option>Most issues</option><option>Most commits · 14d</option></select>
  </form>
  <table>
-  <thead><tr><th>Project</th><th>Last commit</th><th>Latest release</th><th>Stars</th><th>Open issues</th></tr></thead>
+  <thead><tr><th>Project</th><th>Commits · 14d</th><th>Last commit</th><th>Latest release</th><th>Stars</th><th>Open issues</th></tr></thead>
   <tbody></tbody>
  </table>
  <p id="empty" hidden>No matches. Try a different name or category.</p>
 </main>
+<dialog aria-labelledby="title">
+ <button aria-label="Close details" onclick="this.parentElement.close()">×</button>
+ <h2 id="title"></h2><small id="owner"></small>
+ <p id="description"></p>
+ <small id="history"></small><div id="bars"></div>
+ <p id="message"></p><dl></dl><nav aria-label="Project links"></nav>
+</dialog>
 <footer><span id="count" aria-live="polite"></span><a href="https://github.com/bloodfolio/bloodfolio#activity">How activity is measured ↗</a></footer>
 <script>
 const entries = [/*PROJECTS*/]
 const $ = selector => document.querySelector(selector)
+$('#motion').onclick = function () {
+ const paused = document.body.classList.toggle('paused')
+ this.setAttribute('aria-pressed', String(paused))
+ this.title = paused ? 'Resume animations' : 'Pause animations'
+ this.setAttribute('aria-label', this.title)
+}
 const category = $('#category')
 for (const label of [...new Set(entries.map(e => e.project.category))].sort()) category.add(new Option(label))
 const date = value => new Date(value).toISOString().slice(0,10)
+const relative = value => {
+ const minutes = Math.max(0,Math.floor((Date.now()-Date.parse(value))/60000))
+ if (minutes < 1) return 'just now'
+ if (minutes < 60) return `${minutes}m ago`
+ if (minutes < 1440) return `${Math.floor(minutes/60)}h ago`
+ return minutes < 43200 ? `${Math.floor(minutes/1440)}d ago` : date(value)
+}
+const total = p => p.daily.reduce((a,b)=>a+b,0)
+if (entries.length) {
+ const synced = entries[0].project.synced
+ $('#sync').textContent = `${entries.length} projects · Synced ${relative(synced)} · Hourly updates`
+ $('#sync').title = new Date(synced).toUTCString()
+}
+function chart(p) {
+ const chart = document.createElement('div')
+ chart.className = 'chart'
+ const peak = Math.max(1,...p.daily)
+ p.daily.forEach((n,i)=>{
+   const bar = chart.appendChild(document.createElement('i'))
+   bar.style.height = n ? `${Math.max(12,n/peak*100)}%` : '2px'
+   if (!n) bar.className = 'flat'
+   bar.title = `${date(Date.parse(p.synced)-(13-i)*86400000)}: ${n} commits`
+ })
+ return chart
+}
+function details(p,url) {
+ $('#title').textContent = p.repo.split('/')[1]
+ $('#owner').textContent = `@${p.repo.split('/')[0]} · ${p.category}`
+ $('#description').textContent = p.description
+ $('#history').textContent = `${total(p)} commits in 14 days · default branch`
+ $('#bars').replaceChildren(chart(p))
+ $('#message').textContent = `Latest commit · ${relative(p.commit)} — ${p.message}`
+ const stats = $('dl')
+ stats.replaceChildren()
+ for(const [key,value] of Object.entries({
+   'Last commit':date(p.commit),'Latest release':p.release || 'None published',
+   'Open issues':p.enabled?p.issues:'Off','Closed issues':p.enabled?p.closed:'Off',
+   'Open pull requests':p.pulls,'Forks':p.forks,'Stars':p.stars,
+   'License':p.license && p.license!=='NOASSERTION'?p.license:'See repository'
+ })) {
+   stats.appendChild(document.createElement('dt')).textContent = key
+   stats.appendChild(document.createElement('dd')).textContent = value
+ }
+ const links = $('dialog nav')
+ links.replaceChildren()
+ for(const [label,href] of [['GitHub',url],['Pull requests',url+'/pulls'],['Website',p.website]]) {
+   if (!/^https:\/\//i.test(href)) continue
+   const a = links.appendChild(document.createElement('a'))
+   a.href = href
+   a.textContent = label+' ↗'
+ }
+ $('dialog').showModal()
+}
 function render() {
  const term = $('#search').value.trim().toLowerCase()
  const list = entries.filter(({project:p}) => (!category.value || p.category === category.value)
    && `${p.repo} ${p.description}`.toLowerCase().includes(term))
  const sort = $('#sort').selectedIndex
- list.sort(({project:a},{project:b}) => sort === 1 ? b.stars-a.stars : sort === 2 ? b.issues-a.issues : Date.parse(b.commit)-Date.parse(a.commit))
+ list.sort(({project:a},{project:b}) => sort === 1 ? b.stars-a.stars : sort === 2 ? b.issues-a.issues : sort===3 ? total(b)-total(a) : Date.parse(b.commit)-Date.parse(a.commit))
  $('tbody').replaceChildren()
  for (const {project:p,status} of list) {
    const row = $('tbody').insertRow()
@@ -96,11 +243,29 @@ function render() {
      content.textContent = text
      return td
    }
-   const name = cell('', '', '')
-   name.firstChild.appendChild(document.createElement('b')).textContent = p.repo.split('/')[1]+' ↗'
-   name.appendChild(document.createElement('small')).textContent = '@'+p.repo.split('/')[0]+' · '+p.category
+   const name = row.insertCell()
+   const button = name.appendChild(document.createElement('button'))
+   button.className = 'project'
+   button.onclick = ()=>details(p,url)
+   button.setAttribute('aria-haspopup','dialog')
+   const icon = button.appendChild(document.createElement('div'))
+   icon.className = 'avatar'
+   icon.setAttribute('aria-hidden','true')
+   icon.appendChild(document.createElement('em')).textContent = p.repo.split('/')[1][0].toUpperCase()
+   const avatar = icon.appendChild(document.createElement('img'))
+   avatar.alt = ''
+   avatar.onerror = ()=>avatar.remove()
+   avatar.onload = ()=>icon.firstChild.remove()
+   avatar.referrerPolicy = 'no-referrer'
+   avatar.src = `https://github.com/${p.repo.split('/')[0]}.png?size=80`
+   const label = button.appendChild(document.createElement('div'))
+   label.appendChild(document.createElement('b')).textContent = p.repo.split('/')[1]+' ›'
+   label.appendChild(document.createElement('small')).textContent = '@'+p.repo.split('/')[0]+' · '+p.category
    name.appendChild(document.createElement('p')).textContent = p.description
-   const commit = cell('Last commit', date(p.commit), '/commits')
+   const history = cell('Commits · 14d', '', '/commits').firstChild
+   history.append(chart(p))
+   history.appendChild(document.createElement('small')).textContent = `${total(p)} commits`
+   const commit = cell('Last commit', relative(p.commit), '/commits')
    commit.title = new Date(p.commit).toUTCString()
    const state = commit.appendChild(document.createElement('span'))
    state.className = status

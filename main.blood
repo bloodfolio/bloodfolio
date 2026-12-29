@@ -14,6 +14,14 @@ priv struct Project {
     category: str
     description: str
     stars: u64
+    website: str
+    license: str
+    forks: u64
+    closed: u64
+    pulls: u64
+    message: str
+    daily: Vec<u64>
+    synced: str
     issues: u64
     enabled: bool
     commit: str

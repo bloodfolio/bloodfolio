@@ -10,7 +10,11 @@ Maintainers check that the project uses Blood before merging. The directory neve
 The last commit on the default branch determines the label: Active (under 7 days),
 Recent (7–30 days), Quiet (31–90 days), Dormant (over 90 days). Archived takes precedence.
 These labels describe commit frequency, not support commitments. Open issues exclude pull requests.
-A dash means GitHub has no latest published release. GitHub Actions requests an hourly refresh;
+A dash means GitHub has no latest published release. Each chart counts commits on the default
+branch by UTC day, including today, scaled to the project's busiest day in that period.
+Select a project to view the latest commit message, issue counts, license and links.
+The animated header is decorative. Pause it with the adjacent button or enable reduced motion.
+GitHub Actions requests an hourly refresh;
 if a build fails, the previous snapshot stays online.
 
 ## Local build
