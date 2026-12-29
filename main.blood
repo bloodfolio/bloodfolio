@@ -41,7 +41,10 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
             let status = activity(project.days, project.archived)
             rows.push("{\"status\":\"$status\",\"project\":$data}")
         }
-        let page = std.sys.Fs.read_text("template.html")?
+        let template = std.sys.Fs.read_text("template.html")?
+        let styles = std.sys.Fs.read_text("styles.css")?
+        let script = std.sys.Fs.read_text("app.js")?
+        let page = template.replace("/*STYLES*/", styles).replace("/*APP*/", script)
         std.sys.Fs.make_dir_all("dist")?
         std.sys.write_text("dist/index.html", page.replace("/*PROJECTS*/", std.text.join(rows, ",")))?
     }
