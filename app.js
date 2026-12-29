@@ -92,7 +92,6 @@ if (entries.length) {
    stat.appendChild(document.createElement('b')).textContent = value.toLocaleString('en-US')
    stat.append(label)
  }
- $('#range').textContent = `Commit charts: ${day(Date.parse(synced)-13*86400000)} – ${day(synced)} (14 days) · All times UTC`
  $('#sync').title = new Date(synced).toUTCString()
 }
 function chart(p) {
