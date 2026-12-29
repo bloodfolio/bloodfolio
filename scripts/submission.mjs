@@ -66,7 +66,7 @@ export async function review(body, names, get) {
   for (const file of sources.sort((a,b)=>b.size-a.size).slice(0,3)) {
     const text = (await read(file)).replace(/\/\/.*$/gm,'').trim()
     if (text.length>=200 && /^namespace\s+[\w.]+/m.test(text) && /^(?:(?:pub|priv)\s+)?fn\s+\w+\s*\(/m.test(text)) {
-      return {decision:'approved', name, category, id:info.node_id, message:`Found a Blood package and source declarations in [${name}](https://github.com/${name}). Category: ${category}.`}
+      return {decision:'candidate', name, category, id:info.node_id, message:`Found a Blood package and source declarations in [${name}](https://github.com/${name}). Category: ${category}.`}
     }
   }
   return manual('Could not confirm substantive Blood source in the sampled files.')
@@ -82,23 +82,31 @@ export async function processIssue(issue, repository, request) {
   const registry = `${base}/contents/auto-projects.json`
   let result
   try {
-    const curated = JSON.parse(decode(request(`${base}/contents/projects.json`)))
-    const file = request(registry)
+    const {sha} = request(`${base}/commits/main`)
+    const curated = JSON.parse(decode(request(`${base}/contents/projects.json?ref=${sha}`)))
+    const file = request(`${registry}?ref=${sha}`)
     const projects = JSON.parse(decode(file))
     result = await review(issue.body, [...Object.keys(curated), ...Object.keys(projects)], request)
     const current = request(url)
     if (current.state!=='open' || current.body!==issue.body) return
-    if (result.decision==='approved') {
+    if (result.decision==='candidate') {
+      const branch = `submission/issue-${issue.number}-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`
+      request(`${base}/git/refs`, '-X','POST','-f',`ref=refs/heads/${branch}`,'-f',`sha=${sha}`)
       projects[result.name] = {category:result.category, id:result.id}
       const content = Buffer.from(JSON.stringify(projects,null,2)+'\n').toString('base64')
-      request(registry, '-X','PUT','-f',`sha=${file.sha}`,'-f',`content=${content}`,
+      request(registry, '-X','PUT','-f',`branch=${branch}`,'-f',`sha=${file.sha}`,'-f',`content=${content}`,
         '-f',`message=List ${result.name} from submission #${issue.number}`)
+      const query = new URLSearchParams({
+        expand:'1', title:`List ${result.name}`,
+        body:`Review https://github.com/${result.name} for the ${result.category} category.\n\nCloses #${issue.number}`
+      })
+      result.link = `https://github.com/${repository}/compare/main...${branch}?${query}`
     }
   } catch {
     result = manual('The GitHub check or directory update could not complete. Verify the repository and retry.')
   }
   const outcome = {
-    approved:'Approved. The project will appear after the next successful directory refresh.',
+    candidate:`Ready for review. [Create a pull request](${result.link}). A maintainer must merge it before publication.`,
     rejected:'Not added. Closing this submission.',
     manual:'Pending maintainer review. No automatic changes were made to the directory.'
   }
@@ -109,10 +117,10 @@ export async function processIssue(issue, repository, request) {
   if (prior?.body !== body) {
     request(prior ? `${base}/issues/comments/${prior.id}` : comments, '-X', prior ? 'PATCH' : 'POST', '-f', `body=${body}`)
   }
-  if (result.decision !== 'manual') {
-    const reason = result.decision==='approved' ? 'completed' : 'not_planned'
-    const title = result.name && issue.title==='Project submission' ? ['-f',`title=Project: ${result.name}`] : []
-    request(url,'-X','PATCH','-f','state=closed','-f',`state_reason=${reason}`,...title)
+  if (result.decision === 'rejected') {
+    request(url,'-X','PATCH','-f','state=closed','-f','state_reason=not_planned')
+  } else if (result.name && issue.title==='Project submission') {
+    request(url,'-X','PATCH','-f',`title=Project: ${result.name}`)
   }
 }
 

@@ -45,7 +45,7 @@ test('a single repository link is enough; GitHub topics take priority',async()=>
   const form = '### Public GitHub repository\n\nhttps://github.com/Team/App'
   const result = await review(form,[],p=>p==='repos/Team/App'
     ? {...info,topics:['blood','component-library','design-system'],description:'UI design tool'}:get(p))
-  assert.equal(result.decision,'approved')
+  assert.equal(result.decision,'candidate')
   assert.equal(result.category,'Libraries')
   assert.equal((await review(form,[],get)).category,'Other')
   assert.equal((await review(form,[],p=>p==='repos/Team/App'?{...info,description:'Command-line tool'}:get(p))).category,'Tools')
@@ -57,7 +57,8 @@ async function simulate({text=body, conflict=false, edited=false}={}) {
     if (args[0]==='-X') {
       if (args[1]==='PUT' && conflict) throw Error('Conflict')
       writes.push({path,args})
-    } else if (path.includes('/contents/')) return {...blob('{}'),sha:'original'}
+    } else if (path.endsWith('/commits/main')) return {sha:'mainSHA'}
+    else if (path.includes('/contents/')) return {...blob('{}'),sha:'original'}
     else if (path.endsWith('/comments')) return [[]]
     else if (path.endsWith('/42')) return {...issue,body:edited?'changed':text}
     else return get(path)
@@ -65,18 +66,21 @@ async function simulate({text=body, conflict=false, edited=false}={}) {
   await processIssue({...issue,body:text},'bloodfolio/bloodfolio',request)
   return writes
 }
-test('adds a qualifying project to the registry, comments and closes',async()=>{
+test('prepares a review branch and leaves the issue open with a PR link',async()=>{
   const writes = await simulate()
-  assert.deepEqual(writes.map(w=>w.args[1]),['PUT','POST','PATCH'])
-  assert.ok(writes[0].path.endsWith('/contents/auto-projects.json'))
-  assert.ok(writes[0].args.includes('sha=original'))
-  const data = writes[0].args.find(arg=>arg.startsWith('content=')).slice(8)
+  assert.deepEqual(writes.map(w=>w.args[1]),['POST','PUT','POST'])
+  assert.ok(writes[0].path.endsWith('/git/refs'))
+  const branch = writes[0].args.find(arg=>arg.startsWith('ref=refs/heads/submission/issue-42-')).slice(15)
+  assert.ok(writes[1].path.endsWith('/contents/auto-projects.json'))
+  assert.ok(writes[1].args.includes(`branch=${branch}`))
+  assert.ok(writes[1].args.includes('sha=original'))
+  const data = writes[1].args.find(arg=>arg.startsWith('content=')).slice(8)
   assert.deepEqual(JSON.parse(Buffer.from(data,'base64')),{'Team/App':{category:'Tools',id:'repo42'}})
-  assert.ok(writes[2].args.includes('state_reason=completed'))
+  assert.ok(writes[2].args.some(arg=>arg.includes(`/compare/main...${branch}?expand=1`)))
 })
 test('handles edits, write conflicts and rejections',async()=>{
   assert.deepEqual(await simulate({edited:true}),[])
-  assert.deepEqual((await simulate({conflict:true})).map(w=>w.args[1]),['POST'])
+  assert.deepEqual((await simulate({conflict:true})).map(w=>w.args[1]),['POST','POST'])
   const rejected = await simulate({text:body.replace('github.com','example.org')})
   assert.deepEqual(rejected.map(w=>w.args[1]),['POST','PATCH'])
   assert.ok(rejected[1].args.includes('state_reason=not_planned'))

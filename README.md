@@ -10,14 +10,15 @@ forms and uncertain scans remain open for review. Correct a rejected submission 
 
 Paste just the public GitHub repository URL and click Create. GitHub provides the repository name,
 description and activity. The bot infers a category from topics, then description, defaulting to Other.
-Automatic listings require a public, non-fork project with a description and a root `package.blood` with a package name.
+Review candidates require a public, non-fork project with a description and a root `package.blood` with a package name.
 The check reads up to three of the largest eligible `.blood` files (root or `src/`, up to 256 KiB each).
 One must have at least 200 characters, a namespace and a function declaration. This heuristic cannot
-prove that the project builds. No submitted code is run. The bot records matches in `auto-projects.json`
-and closes the issue. The next successful hourly build includes them. Maintainers can remove entries
+prove that the project builds. No submitted code is run. The bot prepares a change to `auto-projects.json`
+on a separate branch and comments with a prefilled pull request link. Check the latest submission and diff,
+create the pull request and merge it to publish. The merge closes the issue. Maintainers can remove entries
 there or override categories in `projects.json`.
-The automatic registry stores GitHub's repository ID alongside the category. A refresh skips
-automatic listings whose identity or public status no longer matches, including archived projects.
+The submission registry stores GitHub's repository ID alongside the category. A refresh skips
+submitted listings whose identity or public status no longer matches, including archived projects.
 Only curated projects can display external website links. Issue text never becomes page markup.
 Run `node --test scripts/submission.test.mjs` to test these checks without posting a comment.
 

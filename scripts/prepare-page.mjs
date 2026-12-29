@@ -3,6 +3,9 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const file = 'dist/index.html'
+for (const asset of ['robots.txt','sitemap.xml']) {
+  assert.equal(readFileSync(`dist/${asset}`,'utf8'),readFileSync(asset,'utf8'))
+}
 const page = readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
 const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]
 assert.equal(scripts.length,1)
