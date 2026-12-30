@@ -54,18 +54,22 @@
   <div id="overview" aria-label="Directory statistics" role="group"></div>
   <nav class="directory-nav" aria-label="Explore BloodFolio">
    <a href="#directory" id="discover-link">Discover</a><a href="#pulse-feed">Blood Pulse</a>
-   <a href="#pulse-trending">Trending</a><a href="#pulse-releases">Releases</a>
    <button id="favorites-link" type="button" aria-pressed="false">Favorites</button><a href="resources.html">Resources</a>
   </nav>
   <aside id="pulse-feed" aria-labelledby="pulse-title">
-   <h2 id="pulse-title">Blood Pulse</h2>
-   <p>Recent movement across the BloodFolio directory.</p>
-   <div class="pulse-columns">
-    <div id="pulse-trending"><h3>Fastest rising</h3><ol id="pulse-stars"></ol></div>
-    <div id="pulse-releases"><h3>Recent releases</h3><ol id="pulse-versions"></ol></div>
-    <div><h3>Newly listed</h3><ol id="pulse-new"></ol></div>
-    <div><h3>Daily ecosystem stars</h3><ol id="pulse-history"></ol><small>Totals cover tracked repositories on each snapshot date.</small></div>
+   <div class="pulse-heading">
+    <h2 id="pulse-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Blood Pulse</h2>
+    <div class="pulse-switch" role="group" aria-label="Blood Pulse view">
+     <button type="button" aria-controls="pulse-trending" aria-pressed="true">Trending</button>
+     <button type="button" aria-controls="pulse-releases" aria-pressed="false">Releases</button>
+     <button type="button" aria-controls="pulse-added" aria-pressed="false">New</button>
+     <button type="button" aria-controls="pulse-totals" aria-pressed="false">Stars</button>
+    </div>
    </div>
+   <div id="pulse-trending" class="pulse-panel"><small id="pulse-baseline"></small><ol id="pulse-stars" aria-label="Fastest rising projects"></ol></div>
+   <div id="pulse-releases" class="pulse-panel" hidden><ol id="pulse-versions" aria-label="Recent releases"></ol></div>
+   <div id="pulse-added" class="pulse-panel" hidden><ol id="pulse-new" aria-label="Newly listed projects"></ol></div>
+   <div id="pulse-totals" class="pulse-panel" hidden><ol id="pulse-history" aria-label="Daily ecosystem stars"></ol><small>Totals cover tracked repositories on each snapshot date.</small></div>
   </aside>
    <form id="directory">
   <input type="search" id="search" placeholder="Search projects…" aria-label="Search projects or authors">
