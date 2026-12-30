@@ -10,6 +10,8 @@ for (const asset of ['robots.txt','badge.svg']) {
   assert.equal(readFileSync(`dist/${asset}`,'utf8'),readFileSync(asset,'utf8'))
 }
 const page = readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
+const resources = readFileSync('dist/resources.html','utf8')
+assert.ok(resources.includes('id="install"') && !resources.includes('%%RELEASE%%') && !page.includes('/*COMPONENTS*/'))
 const image = readFileSync('assets/social.png')
 assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
 assert.equal(image.readUInt32BE(16),1200)
@@ -29,7 +31,8 @@ const rows = JSON.parse(data[1])
 assert.ok(rows.length > 0)
 const sitemap = readFileSync('dist/sitemap.xml','utf8')
 const directory = []
-for (const {project,baseline,change} of rows) {
+for (const {project,baseline,change,kind} of rows) {
+  assert.ok(['official','community'].includes(kind))
   assert.match(baseline,/^(?:\d{4}-\d{2}-\d{2})?$/)
   assert.ok(Number.isSafeInteger(change))
   if (!baseline) assert.equal(change,0)

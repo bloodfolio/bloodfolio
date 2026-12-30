@@ -2,21 +2,34 @@ function render() {
  const term = $('#search').value.trim().toLowerCase()
  const category = categoryIndex()
  const state = activityIndex()
- const list = entries.filter(({project:p,status}) => (!category || p.category === categories[category])
+ const kind = entryKind()
+ const componentsOnly = kind==='components'
+ $('form').classList.toggle('components-only',componentsOnly)
+ let componentCount = 0
+ for (const card of componentCards) {
+   const visible = (componentsOnly || (kind==='all' && !state && !onlySaved())) &&
+     (!category || card.dataset.category===categories[category]) &&
+     `${card.textContent} ${card.querySelector('a').href}`.toLowerCase().includes(term)
+   card.hidden = !visible
+   componentCount += Number(visible)
+ }
+ $('#components').hidden = componentCount===0
+ const list = componentsOnly ? [] : entries.filter(({project:p,status,kind:source}) =>
+    (kind==='all' || kind===source) && (!category || p.category === categories[category])
    && (!onlySaved() || favorites.has(p.repo))
    && (!state || status===activity[state])
-   && `${p.repo} ${titleFor(p.repo)} ${p.description} ${p.category}`.toLowerCase().includes(term))
+    && `${p.repo} ${titleFor(p.repo)} ${p.description} ${p.category} ${p.license}`.toLowerCase().includes(term))
  const sort = sortIndex()
  const metrics = [p=>Date.parse(p.commit),p=>p.stars,p=>p.issues,total,
    p=>p.baseline?p.change:-Infinity,p=>p.added]
  const score = metrics[sort]
  list.sort(({project:a},{project:b})=>score(b)-score(a) || Date.parse(b.commit)-Date.parse(a.commit))
  const baseline = list.find(e=>e.project.baseline)?.project.baseline
- $('#trend').hidden = sort!==4
+ $('#trend').hidden = componentsOnly || sort!==4
  $('#trend').textContent = baseline ? `Net star change since ${day(baseline)} · Projects without history appear last.` :
    'Collecting daily star totals. Trending will appear after the next daily snapshot.'
  $('#projects').replaceChildren()
- for (const {project:p,status} of list) {
+ for (const {project:p,status,kind:source} of list) {
    const url = 'https://github.com/'+p.repo
    const card = $('#card').content.firstElementChild.cloneNode(true)
    const find = selector => card.querySelector(selector)
@@ -46,8 +59,11 @@ function render() {
      icon.append(image)
    }
    find('b').textContent = title
-   find('.project small').textContent = p.category
-   find('p').textContent = p.description
+    find('.project-category').textContent = p.category
+    find('p').textContent = p.description
+    const type = find('.entry-type')
+    type.textContent = source==='official'?'Official repo':'Community repo'
+    type.classList.toggle('official',source==='official')
    find('.state').classList.add(status)
    find('.state').textContent = status
    find('.volume').prepend(chart(p))
@@ -89,9 +105,10 @@ function render() {
    find('.share').onclick = ()=>copyLink(p)
    $('#projects').append(card)
  }
- $('#empty').hidden = list.length > 0
- $('#empty').textContent = onlySaved() && !favorites.size ? 'No favorites yet. Use the bookmark on a project to save it.' : 'No matches. Try a different search or filter.'
- $('#count').textContent = `${list.length} of ${entries.length} projects · Dates in UTC`
+ $('#empty').hidden = list.length + componentCount > 0
+ $('#empty').textContent = !componentsOnly && onlySaved() && !favorites.size ?
+   'No favorites yet. Use the bookmark on a project to save it.' : 'No matches. Try a different search or filter.'
+ $('#count').textContent = `${list.length + componentCount} of ${entryCount} entries · Dates in UTC`
 }
 $('#search').oninput = render
 render()

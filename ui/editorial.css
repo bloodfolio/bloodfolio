@@ -8,3 +8,12 @@
 .editorial p,.editorial dt{color:var(--secondary)}
 .editorial dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-8);font-variant-numeric:tabular-nums}
 .editorial pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);padding:var(--space-12);font:var(--size-13)/1.6 var(--mono)}
+.install-links{display:flex;flex-wrap:wrap;gap:var(--space-8);margin:var(--space-12) 0}
+.install-links a{border:1px solid var(--border);border-radius:var(--radius-7);background:var(--surface);padding:var(--space-8) var(--space-12)}
+.install-links a:first-child{background:var(--action);color:var(--on-action)}
+.install-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-12)}
+.install-card{padding:var(--space-16);background:linear-gradient(145deg,var(--card-top),var(--card-bottom));border:1px solid var(--border);border-radius:var(--radius-14)}
+.install-card h3{font-size:var(--size-17);margin:0}
+.install-card li:not(:last-child){margin-bottom:var(--space-8)}
+.install-note{margin-top:var(--space-12);border-left:3px solid var(--accent)}
+@media(max-width:640px){.install-grid{grid-template-columns:1fr}}

@@ -13,6 +13,7 @@ priv fn project_page(project: Project, status: str, template: str, url: str) -> 
     let release = if project.release.is_empty() { "None published" } else { html(project.release) }
     let license = if project.license.is_empty() || project.license == "NOASSERTION" { "See repository" } else { html(project.license) }
     let category = html(project.category)
+    let source = if official(project.repo) { "Official repo" } else { "Community repo" }
     let git = "https://github.com/$repo"
     let total = 0
     for count in project.daily { total += count }
@@ -23,7 +24,7 @@ priv fn project_page(project: Project, status: str, template: str, url: str) -> 
     let readme = html(project.readme)
     let excerpt = if readme.is_empty() { "" } else { "<pre>$readme</pre>" }
     let commit = html(project.commit)
-    let content = "<p>$repo / $category</p><h1>$name</h1><p>$description</p>
+    let content = "<p>$repo / $category / $source</p><h1>$name</h1><p>$description</p>
     <p><a href=\"$git\">View repository on GitHub</a> · <a href=\"https://x.com/intent/tweet?url=$url\">Share on X</a></p>
     <h2>Project activity</h2><dl><dt>Status</dt><dd>$status</dd><dt>Stars</dt><dd>${project.stars}</dd>
     <dt>Forks</dt><dd>${project.forks}</dd><dt>Open issues</dt><dd>${project.issues}</dd>

@@ -32,7 +32,7 @@ function checkPage() {
         check(getComputedStyle(element)[property]!==start,'animation changes '+property)
       }
     }
-    check(q('#pulse-feed') && q('.pulse-highlights') && q('a[href="resources.html"]'),'ecosystem navigation')
+    check(q('#pulse-feed') && q('.pulse-highlights') && q('a[href="resources.html#install"]'),'ecosystem navigation')
     const highlights = [...document.querySelectorAll('.pulse-highlights a.pulse-card')]
     check(highlights.length<=2 && new Set(highlights.map(card=>card.href)).size===highlights.length,
       'Pulse features distinct projects')
@@ -43,7 +43,22 @@ function checkPage() {
       const active = projects.filter(project=>project.daily[index]>0).length
       check(bar.textContent.endsWith(`: ${active} of ${count} projects`),'Pulse counts repositories, not individual commits')
     }
-    check(document.querySelectorAll('article').length === count,'project count')
+    check(document.querySelectorAll('#projects article').length === count,'project count')
+    const group = kind=>q(`button[data-kind="${kind}"]`)
+    const components = document.querySelectorAll('.component-card').length
+    check(components===13 && !q('.component-card .stars'),'official components do not claim repository stats')
+    for (const kind of ['official','community']) {
+      group(kind).click()
+      const expected = JSON.parse(q('#data').textContent).filter(row=>row.kind===kind).length
+      check(document.querySelectorAll('#projects article').length===expected && q('#components').hidden,'repository type filter')
+    }
+    group('components').click()
+    check(!q('#projects article') && !q('#components').hidden && getComputedStyle(q('#sort')).display==='none','components filter and controls')
+    q('#search').value = 'bgrep'
+    q('#search').dispatchEvent(new Event('input'))
+    check(document.querySelectorAll('.component-card:not([hidden])').length===1,'component search')
+    q('#search').value = ''
+    group('all').click()
     check(q('h1') && document.documentElement.lang === 'en','language and heading')
     for (const button of document.querySelectorAll('button')) {
       check(button.textContent.trim() || button.getAttribute('aria-label'),'unnamed button')
@@ -55,13 +70,13 @@ function checkPage() {
     }
     q('.save').click()
     q('#saved').click()
-    check(document.querySelectorAll('article').length===1,'favorites')
+    check(document.querySelectorAll('#projects article').length===1 && q('#components').hidden,'favorites')
     q('.save').click()
     check(!q('#empty').hidden,'empty favorites')
     q('#saved').click()
     q('#search').value = 'no such project 93845'
     q('#search').dispatchEvent(new Event('input'))
-    check(!q('article'),'search')
+    check(!q('#projects article') && q('#components').hidden,'search')
     q('#search').value = ''
     q('#search').dispatchEvent(new Event('input'))
     q('.chart').focus()

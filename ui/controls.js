@@ -40,7 +40,23 @@ function menu(selector, labels) {
  document.addEventListener('pointerdown',e=>{if(!root.contains(e.target)) root.open=false})
  return selected
 }
-const categories = ['All categories',...new Set(entries.map(e=>e.project.category).sort())]
+const componentCards = [...document.querySelectorAll('.component-card')]
+const groupButtons = [...document.querySelectorAll('.directory-groups button')]
+const entryCount = entries.length + componentCards.length
+const entryKind = ()=>groupButtons.find(button=>button.getAttribute('aria-pressed')==='true').dataset.kind
+for (const button of groupButtons) {
+  const kind = button.dataset.kind
+  const count = kind==='all' ? entryCount : kind==='components' ? componentCards.length :
+    entries.filter(entry=>entry.kind===kind).length
+  button.querySelector('span').textContent = count
+  button.onclick = ()=>{
+    for (const other of groupButtons) other.setAttribute('aria-pressed',String(other===button))
+    render()
+  }
+}
+const categories = ['All categories',...new Set([
+  ...entries.map(e=>e.project.category),...componentCards.map(card=>card.dataset.category)
+].sort())]
 const categoryIndex = menu('#category',categories)
 const activity = ['All activity','Active','Recent','Quiet','Dormant','Archived']
 const activityIndex = menu('#activity',activity)

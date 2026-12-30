@@ -38,7 +38,9 @@
 </header>
 <main>
  <section>
-  <div><h1>Built with Blood</h1><p>Discover apps, tools and libraries built with Blood. Track commits, releases and issues across GitHub.</p><small id="sync"></small></div>
+   <div><h1>Built with Blood</h1><p>Discover apps, tools and libraries built with Blood. Track commits, releases and issues across GitHub.</p>
+    <div class="language-links"><a class="submit" href="https://blood-lang.org/">Visit blood-lang.org ↗</a><a href="https://github.com/anomalyco/blood">Blood on GitHub ↗</a></div>
+    <small id="sync"></small></div>
   <svg id="pulse" viewBox="0 0 460 164" aria-hidden="true">
    <defs>
     <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".85" fill="#47262e"/></pattern>
@@ -54,7 +56,7 @@
   <div id="overview" aria-label="Directory statistics" role="group"></div>
   <nav class="directory-nav" aria-label="Explore BloodFolio">
    <a href="#directory" id="discover-link">Discover</a><a href="#pulse-feed">Blood Pulse</a>
-   <a href="resources.html">Resources</a>
+   <a href="resources.html#install">Install &amp; resources</a>
   </nav>
   <aside id="pulse-feed" aria-labelledby="pulse-title">
    <div class="pulse-heading">
@@ -62,8 +64,14 @@
    </div>
    <div class="pulse-highlights">/*PULSE_CARDS*/</div>
   </aside>
-   <form id="directory">
-  <input type="search" id="search" placeholder="Search projects…" aria-label="Search projects or authors">
+   <div id="directory" class="directory-groups" role="group" aria-label="Entry type">
+    <button type="button" data-kind="all" aria-pressed="true">All <span></span></button>
+    <button type="button" data-kind="official" aria-pressed="false">Official repos <span></span></button>
+    <button type="button" data-kind="community" aria-pressed="false">Community repos <span></span></button>
+    <button type="button" data-kind="components" aria-pressed="false">Official components <span></span></button>
+   </div>
+   <form>
+   <input type="search" id="search" placeholder="Search projects and components…" aria-label="Search projects and components">
   <details id="category" name="filters"><summary><span>All categories</span></summary><div role="group" aria-label="Category"></div></details>
   <details id="activity" name="filters"><summary><span>All activity</span></summary><div role="group" aria-label="Activity"></div></details>
   <details id="sort" name="filters"><summary><span>Latest commit</span></summary><div role="group" aria-label="Sort by"></div></details>
@@ -80,11 +88,11 @@
    <div class="identity">
     <button class="project" aria-haspopup="dialog">
      <span class="avatar" aria-hidden="true"></span>
-     <span><b></b><small></small></span>
+     <span><b></b><small><span class="project-category"></span><span class="entry-type"></span></small></span>
     </button>
     <span class="state"></span>
    </div>
-   <p></p>
+    <p></p>
    <div class="activity"><a><span></span><time></time></a><div class="volume"><small></small></div></div>
    <div class="metadata">
     <a class="stars"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z"/></svg></a>
@@ -94,7 +102,12 @@
     <button class="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M7 10l-2 2a5 5 0 0 0 7 7l2-2m-4-10 2-2a5 5 0 0 1 7 7l-2 2"/></svg></button>
    </div>
   </article>
- </template>
+  </template>
+   <div id="components" aria-labelledby="component-heading">
+    <h2 id="component-heading">Official components</h2>
+    <p>Tools, packages and examples maintained upstream. These use their parent repository's statistics.</p>
+    <div class="component-grid">/*COMPONENTS*/</div>
+   </div>
   <p id="empty" hidden>No matches. Try a different search or filter.</p>
 </main>
 <div id="notice" role="status"></div>

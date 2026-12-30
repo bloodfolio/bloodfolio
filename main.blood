@@ -57,6 +57,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let date = std.json.encode(baseline).replace("<", "\\u003c")
         let rows: Vec<str> = []
         let visible: Vec<u64> = []
+        let blood_release = "Latest release"
         let urls: Vec<str> = ["<url><loc>https://bloodfolio.com/</loc></url>",
             "<url><loc>https://bloodfolio.com/terms.html</loc></url>",
             "<url><loc>https://bloodfolio.com/resources.html</loc></url>"]
@@ -83,7 +84,9 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
             let previous = totals.lookup(project.repo).unwrap_or(project.stars)
             let change = delta(project.stars, previous)
             let encoded = if totals.contains(project.repo) { date } else { "\"\"" }
-            rows.push("{\"status\":\"$status\",\"baseline\":$encoded,\"change\":$change,\"project\":$data}")
+            let kind = if official(project.repo) { "official" } else { "community" }
+            rows.push("{\"status\":\"$status\",\"kind\":\"$kind\",\"baseline\":$encoded,\"change\":$change,\"project\":$data}")
+            if project.repo == "anomalyco/blood" && !project.release.is_empty() { blood_release = html(project.release) }
             visible.push(index)
             let path = "projects/${project.repo.lower()}"
             let url = "https://bloodfolio.com/$path/"
@@ -104,7 +107,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let terms = std.sys.Fs.read_text("terms.html")?
         std.sys.write_text("dist/terms.html", terms.replace("/*TOKENS*/", tokens))?
         let resources = std.sys.Fs.read_text("resources.html")?
-        std.sys.write_text("dist/resources.html", resources.replace("%%STYLES%%", project_styles))?
+        std.sys.write_text("dist/resources.html", resources.replace("%%STYLES%%", project_styles).replace("%%RELEASE%%", blood_release))?
         for asset in ["robots.txt", "badge.svg"] {
             std.sys.write_text("dist/$asset", std.sys.Fs.read_text(asset)?)?
         }
@@ -112,7 +115,8 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let sitemap = std.text.join(urls, "\n")
         std.sys.write_text("dist/sitemap.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n$sitemap\n</urlset>\n")?
         let highlights = pulse_cards(projects, visible)
-        std.sys.write_text("dist/index.html", page.replace("/*PULSE_CARDS*/", highlights).replace("/*PROJECTS*/", entries))?
+        std.sys.write_text("dist/index.html", page.replace("/*PULSE_CARDS*/", highlights)
+            .replace("/*COMPONENTS*/", official_components()).replace("/*PROJECTS*/", entries))?
     }
 }
 

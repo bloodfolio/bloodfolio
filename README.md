@@ -65,6 +65,11 @@ If a build fails, the previous site remains online.
 
 ## Activity
 
+The directory separates **Official repos**, **Community repos** and **Official components**.
+Components are first-party packages, examples, tools or branches. Their parent repository
+owns the GitHub metrics, so they do not add to project totals, Trending or activity charts.
+The [installation guide](https://bloodfolio.com/resources.html#install) links to official setup and caveats.
+
 | Label | Latest commit on the default branch |
 | --- | --- |
 | Active | Less than 7 days ago |
