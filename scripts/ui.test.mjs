@@ -33,6 +33,12 @@ function checkPage() {
       }
     }
     check(q('#pulse-feed') && q('#pulse-history li') && q('a[href="resources.html"]'),'ecosystem navigation')
+    for (const id of ['pulse-totals','pulse-releases','pulse-added','pulse-trending']) {
+      const control = q(`.pulse-switch button[aria-controls="${id}"]`)
+      control.click()
+      check(!q(`#${id}`).hidden && control.getAttribute('aria-pressed')==='true' &&
+        document.querySelectorAll('.pulse-panel:not([hidden])').length===1,'one Pulse panel visible')
+    }
     check(document.querySelectorAll('article').length === count,'project count')
     check(q('h1') && document.documentElement.lang === 'en','language and heading')
     for (const button of document.querySelectorAll('button')) {
