@@ -73,7 +73,6 @@ const onlySaved = ()=>saved.getAttribute('aria-pressed')==='true'
   saved.setAttribute('aria-pressed',String(!onlySaved()))
   render()
  }
- $('#discover-link').onclick = ()=>{ if (onlySaved()) saved.click() }
 let noticeTimer
 function notify(text) {
  clearTimeout(noticeTimer)
