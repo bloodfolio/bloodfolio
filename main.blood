@@ -56,14 +56,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let totals = history.lookup(baseline).unwrap_or(Map.new<str,u64>())
         let date = std.json.encode(baseline).replace("<", "\\u003c")
         let rows: Vec<str> = []
-        let dates: Vec<str> = []
-        for day in history.keys_view() {
-            let counts = history.get(day)?
-            let sum = 0
-            for repo in counts.keys_view() { sum += counts.get(repo)? }
-            let key = std.json.encode(day).replace("<", "\\u003c")
-            dates.push("[$key,$sum]")
-        }
+        let visible: Vec<u64> = []
         let urls: Vec<str> = ["<url><loc>https://bloodfolio.com/</loc></url>",
             "<url><loc>https://bloodfolio.com/terms.html</loc></url>",
             "<url><loc>https://bloodfolio.com/resources.html</loc></url>"]
@@ -72,7 +65,8 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let project_styles = "$tokens\n$editorial"
         let project_template = std.sys.Fs.read_text("project.html")?.replace("%%STYLES%%", project_styles)
         let listings = registry()?
-        for project in projects {
+        for index in 0..projects.len() {
+            let project = projects[index]
             if !listings.contains(project.repo) { continue }
             let listing = listings.get(project.repo)?
             if !listing.id.is_empty() {
@@ -88,15 +82,8 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
             let previous = totals.lookup(project.repo).unwrap_or(project.stars)
             let change = delta(project.stars, previous)
             let encoded = if totals.contains(project.repo) { date } else { "\"\"" }
-            let samples: Vec<str> = []
-            for day in history.keys_view() {
-                let .Some(counts) = history.get_view(day) else { continue }
-                let .Some(stars) = counts.lookup(project.repo) else { continue }
-                let key = std.json.encode(day).replace("<", "\\u003c")
-                samples.push("[$key,$stars]")
-            }
-            let series = std.text.join(samples, ",")
-            rows.push("{\"status\":\"$status\",\"baseline\":$encoded,\"change\":$change,\"samples\":[$series],\"project\":$data}")
+            rows.push("{\"status\":\"$status\",\"baseline\":$encoded,\"change\":$change,\"project\":$data}")
+            visible.push(index)
             let path = "projects/${project.repo.lower()}"
             let url = "https://bloodfolio.com/$path/"
             std.sys.Fs.make_dir_all("dist/$path")?
@@ -107,7 +94,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let components = std.sys.Fs.read_text("styles.css")?
         let styles = "$tokens\n$components\n$editorial"
         let parts: Vec<str> = []
-        for file in ["projects", "controls", "activity", "details", "pulse", "directory"] {
+        for file in ["projects", "controls", "activity", "details", "directory"] {
             parts.push(std.sys.Fs.read_text("ui/$file.js")?)
         }
         let script = std.text.join(parts, "\n")
@@ -123,7 +110,8 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let entries = std.text.join(rows, ",")
         let sitemap = std.text.join(urls, "\n")
         std.sys.write_text("dist/sitemap.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n$sitemap\n</urlset>\n")?
-        std.sys.write_text("dist/index.html", page.replace("/*PULSE_HISTORY*/", std.text.join(dates, ",")).replace("/*PROJECTS*/", entries))?
+        let highlights = pulse_cards(projects, visible, history, baseline, today)
+        std.sys.write_text("dist/index.html", page.replace("/*PULSE_CARDS*/", highlights).replace("/*PROJECTS*/", entries))?
     }
 }
 

@@ -80,10 +80,10 @@ to inspect daily totals. Open a project for issues, pull requests, the latest re
 **Trending** compares net star changes against a shared snapshot up to seven UTC days ago.
 Projects without a baseline appear last. **New** lasts seven days after the first registry commit.
 Favorites and layout preferences stay in your browser.
-**Blood Pulse** brings together recent releases, newly listed projects, rising star counts and daily
-snapshots of the directory's aggregate stars. Project pages include release tags, contributor names
+**Blood Pulse** highlights a leading star gainer, a release and a recent listing from distinct projects.
+Blood renders the cards and the star snapshot chart into the page. Project pages include release tags, contributor names
 when GitHub returns them, and a link to the README (with a plain-text excerpt on curated listings).
-Pulse charts show the change between consecutive available UTC star snapshots, without intraday highs or lows.
+The Pulse chart shows changes between consecutive available UTC star snapshots, without intraday highs or lows.
 
 For announcements from @Bloodfolio after a deployment, see [X announcements](docs/x-announcements.md).
 

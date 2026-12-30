@@ -51,12 +51,7 @@ const saved = $('#saved')
 const onlySaved = ()=>saved.getAttribute('aria-pressed')==='true'
  saved.onclick = ()=>{
   saved.setAttribute('aria-pressed',String(!onlySaved()))
-  $('#favorites-link').setAttribute('aria-pressed',String(onlySaved()))
   render()
- }
- $('#favorites-link').onclick = ()=>{
-  saved.click()
-  $('#search').focus()
  }
  $('#discover-link').onclick = ()=>{ if (onlySaved()) saved.click() }
 let noticeTimer
