@@ -53,8 +53,23 @@
    <use class="spark" href="#wave" stroke="#fff" stroke-width="6"/>
   </svg>
  </section>
- <div id="overview" aria-label="Directory statistics" role="group"></div>
-  <form>
+  <div id="overview" aria-label="Directory statistics" role="group"></div>
+  <nav class="directory-nav" aria-label="Explore BloodFolio">
+   <a href="#directory" id="discover-link">Discover</a><a href="#pulse-feed">Blood Pulse</a>
+   <a href="#pulse-trending">Trending</a><a href="#pulse-releases">Releases</a>
+   <button id="favorites-link" type="button" aria-pressed="false">Favorites</button><a href="resources.html">Resources</a>
+  </nav>
+  <aside id="pulse-feed" aria-labelledby="pulse-title">
+   <h2 id="pulse-title">Blood Pulse</h2>
+   <p>Recent movement across the BloodFolio directory.</p>
+   <div class="pulse-columns">
+    <div id="pulse-trending"><h3>Fastest rising</h3><ol id="pulse-stars"></ol></div>
+    <div id="pulse-releases"><h3>Recent releases</h3><ol id="pulse-versions"></ol></div>
+    <div><h3>Newly listed</h3><ol id="pulse-new"></ol></div>
+    <div><h3>Daily ecosystem stars</h3><ol id="pulse-history"></ol><small>Totals cover tracked repositories on each snapshot date.</small></div>
+   </div>
+  </aside>
+   <form id="directory">
   <input type="search" id="search" placeholder="Search projects…" aria-label="Search projects or authors">
   <details id="category" name="filters"><summary><span>All categories</span></summary><div role="group" aria-label="Category"></div></details>
   <details id="activity" name="filters"><summary><span>All activity</span></summary><div role="group" aria-label="Activity"></div></details>
@@ -101,7 +116,8 @@
  <small class="notice">Listings are not security audits. Review code before running it. <a id="report" href="terms.html#report">Report listing</a></small>
 </dialog>
 <footer><span id="count" aria-live="polite"></span><a href="https://github.com/bloodfolio/bloodfolio#activity">How activity is measured ↗</a><a href="terms.html">Terms of Use</a><a href="terms.html#report">Report abuse</a></footer>
-<script id="data" type="application/json">[/*PROJECTS*/]</script>
+ <script id="data" type="application/json">[/*PROJECTS*/]</script>
+ <script id="history-data" type="application/json">[/*PULSE_HISTORY*/]</script>
 <script>
 /*APP*/
 </script>

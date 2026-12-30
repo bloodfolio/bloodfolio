@@ -25,7 +25,7 @@ export async function discover(repository, registry, request, publish = false) {
   const issues = `repos/${repository}/issues`
   const seen = new Set([...Object.keys(registry),repository].map(name=>name.toLowerCase()))
   const ids = new Set(Object.values(registry).map(item=>item.id).filter(Boolean))
-  const query = 'topic:blood is:public archived:false fork:false'
+  const scope = 'is:public archived:false fork:false'
   const found = []
   // Always check recent updates. Rotate older projects through monthly creation windows.
   const now = new Date()
@@ -34,10 +34,16 @@ export async function discover(repository, registry, request, publish = false) {
   const start = new Date(Date.UTC(2026,month,1)).toISOString().slice(0,10)
   const end = new Date(Date.UTC(2026,month+1,0)).toISOString().slice(0,10)
   const window = month===months ? 'created:<2026-01-01' : `created:${start}..${end}`
-  for (const filter of [query,`${query} ${window}`]) {
-    const result = request(`search/repositories?q=${encodeURIComponent(filter)}&sort=updated&per_page=100`)
+  const filters = ['topic:blood','topic:blood-lang','"written in blood" in:description',
+    `"blood programming language" in:readme ${window}`]
+  const batches = []
+  for (const filter of filters) {
+    const result = request(`search/repositories?q=${encodeURIComponent(`${filter} ${scope}`)}&sort=updated&per_page=50`)
     if (result.incomplete_results) console.warn('Partial search results; the next run will search again.')
-    found.push(...result.items)
+    batches.push(result.items)
+  }
+  for (let index=0;index<50;index++) {
+    for (const batch of batches) if (batch[index]) found.push(batch[index])
   }
   console.log(`Found ${found.length} topic matches.`)
   if (!found.length) return []
@@ -61,7 +67,7 @@ export async function discover(repository, registry, request, publish = false) {
     const name = item.full_name
     if (!validName.test(name) || /^\.+$/.test(name.split('/')[1]) || seen.has(name.toLowerCase()) ||
         !item.node_id || ids.has(item.node_id) || item.private || item.archived || item.fork || item.disabled ||
-        !item.topics?.includes('blood') || !item.description?.trim()) continue
+        !item.description?.trim()) continue
     seen.add(name.toLowerCase())
     ids.add(item.node_id)
     candidates.push(item)
@@ -69,7 +75,7 @@ export async function discover(repository, registry, request, publish = false) {
   for (const item of withManifest(candidates,request).slice(0,25)) {
     if (queue.length>=limit) break
     const name = item.full_name
-    const body = `${marker}${item.node_id} -->\nDiscovered through the [blood topic](https://github.com/topics/blood).\n\n` +
+    const body = `${marker}${item.node_id} -->\nDiscovered through GitHub search for Blood projects.\n\n` +
       `### Public GitHub repository\n\nhttps://github.com/${name}`
     let result
     try {

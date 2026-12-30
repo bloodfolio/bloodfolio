@@ -30,6 +30,9 @@ priv struct Project {
     published: str
     days: u64
     archived: bool
+    versions: Vec<str>
+    contributors: Vec<str>
+    readme: str
 }
 
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
@@ -53,6 +56,21 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let totals = history.lookup(baseline).unwrap_or(Map.new<str,u64>())
         let date = std.json.encode(baseline).replace("<", "\\u003c")
         let rows: Vec<str> = []
+        let dates: Vec<str> = []
+        for day in history.keys_view() {
+            let counts = history.get(day)?
+            let sum = 0
+            for repo in counts.keys_view() { sum += counts.get(repo)? }
+            let key = std.json.encode(day).replace("<", "\\u003c")
+            dates.push("[$key,$sum]")
+        }
+        let urls: Vec<str> = ["<url><loc>https://bloodfolio.com/</loc></url>",
+            "<url><loc>https://bloodfolio.com/terms.html</loc></url>",
+            "<url><loc>https://bloodfolio.com/resources.html</loc></url>"]
+        let tokens = std.sys.Fs.read_text("ui/tokens.css")?
+        let editorial = std.sys.Fs.read_text("ui/editorial.css")?
+        let project_styles = "$tokens\n$editorial"
+        let project_template = std.sys.Fs.read_text("project.html")?.replace("%%STYLES%%", project_styles)
         let listings = registry()?
         for project in projects {
             if !listings.contains(project.repo) { continue }
@@ -71,13 +89,17 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
             let change = delta(project.stars, previous)
             let encoded = if totals.contains(project.repo) { date } else { "\"\"" }
             rows.push("{\"status\":\"$status\",\"baseline\":$encoded,\"change\":$change,\"project\":$data}")
+            let path = "projects/${project.repo.lower()}"
+            let url = "https://bloodfolio.com/$path/"
+            std.sys.Fs.make_dir_all("dist/$path")?
+            std.sys.write_text("dist/$path/index.html", project_page(project, status, project_template, url))?
+            urls.push("<url><loc>$url</loc></url>")
         }
         let template = std.sys.Fs.read_text("template.html")?
-        let tokens = std.sys.Fs.read_text("ui/tokens.css")?
         let components = std.sys.Fs.read_text("styles.css")?
-        let styles = "$tokens\n$components"
+        let styles = "$tokens\n$components\n$editorial"
         let parts: Vec<str> = []
-        for file in ["projects", "controls", "activity", "details", "directory"] {
+        for file in ["projects", "controls", "activity", "details", "pulse", "directory"] {
             parts.push(std.sys.Fs.read_text("ui/$file.js")?)
         }
         let script = std.text.join(parts, "\n")
@@ -85,10 +107,15 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         std.sys.Fs.make_dir_all("dist")?
         let terms = std.sys.Fs.read_text("terms.html")?
         std.sys.write_text("dist/terms.html", terms.replace("/*TOKENS*/", tokens))?
-        for asset in ["robots.txt", "sitemap.xml", "badge.svg"] {
+        let resources = std.sys.Fs.read_text("resources.html")?
+        std.sys.write_text("dist/resources.html", resources.replace("%%STYLES%%", project_styles))?
+        for asset in ["robots.txt", "badge.svg"] {
             std.sys.write_text("dist/$asset", std.sys.Fs.read_text(asset)?)?
         }
-        std.sys.write_text("dist/index.html", page.replace("/*PROJECTS*/", std.text.join(rows, ",")))?
+        let entries = std.text.join(rows, ",")
+        let sitemap = std.text.join(urls, "\n")
+        std.sys.write_text("dist/sitemap.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n$sitemap\n</urlset>\n")?
+        std.sys.write_text("dist/index.html", page.replace("/*PULSE_HISTORY*/", std.text.join(dates, ",")).replace("/*PROJECTS*/", entries))?
     }
 }
 

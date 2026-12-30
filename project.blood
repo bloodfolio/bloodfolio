@@ -1,0 +1,39 @@
+namespace bloodfolio
+
+priv fn html(text: str) -> str {
+    text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        .replace("\"", "&quot;").replace("'", "&#39;").replace("%", "&#37;")
+}
+
+priv fn project_page(project: Project, status: str, template: str, url: str) -> str {
+    let repo = html(project.repo)
+    let name = html(project.repo.split("/")[1])
+    let title = "$name · BloodFolio"
+    let description = html(project.description)
+    let release = if project.release.is_empty() { "None published" } else { html(project.release) }
+    let license = if project.license.is_empty() || project.license == "NOASSERTION" { "See repository" } else { html(project.license) }
+    let category = html(project.category)
+    let git = "https://github.com/$repo"
+    let total = 0
+    for count in project.daily { total += count }
+    let contributors = html(std.text.join(project.contributors, ", "))
+    let team = if contributors.is_empty() { "" } else { "<p>$contributors</p>" }
+    let versions = html(std.text.join(project.versions, ", "))
+    let tags = if versions.is_empty() { "" } else { "<p>$versions</p>" }
+    let readme = html(project.readme)
+    let excerpt = if readme.is_empty() { "" } else { "<pre>$readme</pre>" }
+    let commit = html(project.commit)
+    let content = "<p>$repo / $category</p><h1>$name</h1><p>$description</p>
+    <p><a href=\"$git\">View repository on GitHub</a> · <a href=\"https://x.com/intent/tweet?url=$url\">Share on X</a></p>
+    <h2>Project activity</h2><dl><dt>Status</dt><dd>$status</dd><dt>Stars</dt><dd>${project.stars}</dd>
+    <dt>Forks</dt><dd>${project.forks}</dd><dt>Open issues</dt><dd>${project.issues}</dd>
+    <dt>Commits in 14 UTC days</dt><dd>$total</dd><dt>Latest commit</dt><dd>$commit</dd>
+    <dt>License</dt><dd>$license</dd></dl>
+    <h2>Releases</h2><p>Latest: $release</p>$tags<p><a href=\"$git/releases\">All releases</a></p>
+    <h2>Contributors</h2>$team<p><a href=\"$git/graphs/contributors\">Contributors on GitHub</a></p>
+    <h2>README</h2>$excerpt<p><a href=\"$git#readme\">Read the full README on GitHub</a></p>
+    <h2>README badge</h2><p>This badge refreshes with the directory.</p>
+    <pre>[![BloodFolio stats](${url}badge.svg)]($url)</pre><p>Listings are not security audits.</p>"
+    template.replace("%%URL%%", url).replace("%%TITLE%%", title)
+        .replace("%%DESCRIPTION%%", description).replace("%%CONTENT%%", content)
+}

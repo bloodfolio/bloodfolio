@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/core
-      - run: node --test scripts/core.test.mjs scripts/submission.test.mjs scripts/discover.test.mjs
+      - run: node --test scripts/core.test.mjs scripts/submission.test.mjs scripts/discover.test.mjs scripts/announce-x.test.mjs
       - name: Restore daily star totals
         id: history
         env:
@@ -44,6 +44,11 @@ jobs:
           node scripts/prepare-page.mjs
           test -s dist/index.html
       - run: node scripts/ui.test.mjs
+      - name: Generate project share images
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cards"
+          "$RUNNER_TEMP/cards/bin/pip" install --disable-pip-version-check 'Pillow==13.0.0'
+          "$RUNNER_TEMP/cards/bin/python" scripts/social-cards.py
       - uses: actions/upload-artifact@v7
         if: steps.history.outputs.save == 'true'
         with:
@@ -65,3 +70,22 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: deploy
+  announce:
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && vars.X_ANNOUNCE == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node scripts/announce-x.mjs --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          X_ANNOUNCE_FROM: ${{ vars.X_ANNOUNCE_FROM }}
+          X_CLIENT_ID: ${{ vars.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_SECRET_ROTATION_TOKEN: ${{ secrets.X_SECRET_ROTATION_TOKEN }}

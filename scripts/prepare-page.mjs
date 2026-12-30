@@ -6,7 +6,7 @@ const file = 'dist/index.html'
 const terms = readFileSync('dist/terms.html','utf8')
 assert.ok(terms.includes('id="report"') && terms.includes('security/advisories/new'))
 assert.ok(!terms.includes('/*TOKENS*/') && !/<script\b/i.test(terms))
-for (const asset of ['robots.txt','sitemap.xml','badge.svg']) {
+for (const asset of ['robots.txt','badge.svg']) {
   assert.equal(readFileSync(`dist/${asset}`,'utf8'),readFileSync(asset,'utf8'))
 }
 const page = readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
@@ -27,6 +27,8 @@ const data = page.match(/<script id="data" type="application\/json">([^<]*)<\/sc
 assert.ok(data, 'Expected a separate JSON data block')
 const rows = JSON.parse(data[1])
 assert.ok(rows.length > 0)
+const sitemap = readFileSync('dist/sitemap.xml','utf8')
+const directory = []
 for (const {project,baseline,change} of rows) {
   assert.match(baseline,/^(?:\d{4}-\d{2}-\d{2})?$/)
   assert.ok(Number.isSafeInteger(change))
@@ -34,7 +36,21 @@ for (const {project,baseline,change} of rows) {
   assert.match(project.repo,/^[a-z0-9-]+\/[a-z0-9_.-]+$/i)
   assert.equal(project.daily.length,14)
   assert.ok(project.daily.every(Number.isSafeInteger))
+  const path = `projects/${project.repo.toLowerCase()}/`
+  const url = `https://bloodfolio.com/${path}`
+  const details = readFileSync(`dist/${path}index.html`,'utf8')
+  assert.ok(details.includes(`rel="canonical" href="${url}"`) && !/<script\b/i.test(details))
+  assert.ok(sitemap.includes(`<loc>${url}</loc>`))
+  const stars = project.stars.toLocaleString('en-US')
+  const label = `BloodFolio: ${stars} GitHub stars`
+  writeFileSync(`dist/${path}badge.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="176" height="24" role="img">
+<title>${label}</title><rect width="176" height="24" rx="5" fill="#17171b"/>
+<rect x="86" width="90" height="24" rx="5" fill="#cc2340"/>
+<g fill="#fff" font-family="Verdana,sans-serif" font-size="11" text-anchor="middle">
+<text x="43" y="16">BloodFolio</text><text x="131" y="16">${stars} stars</text></g></svg>`)
+  directory.push({repo:project.repo,category:project.category,added:project.added,stars:project.stars})
 }
+writeFileSync('dist/directory.json',JSON.stringify(directory))
 const hash = createHash('sha256').update(script).digest('base64')
 const policy = [
   "default-src 'none'", `script-src 'sha256-${hash}'`, "style-src 'unsafe-inline'",

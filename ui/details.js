@@ -34,8 +34,8 @@ function details({project:p,status}) {
    a.textContent = label+' ↗'
  }
  const permalink = links.appendChild(document.createElement('a'))
- permalink.href = projectLink(p)
- permalink.textContent = 'Permalink'
+  permalink.href = `${projectPath(p)}index.html`
+  permalink.textContent = 'Project page'
  if (!$('dialog').open) $('dialog').showModal()
 }
 function openFromHash() {
