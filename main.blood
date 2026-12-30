@@ -68,6 +68,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         for index in 0..projects.len() {
             let project = projects[index]
             if !listings.contains(project.repo) { continue }
+            if project.daily.len() != 14 { fail std.Malformed { at: 0 } }
             let listing = listings.get(project.repo)?
             if !listing.id.is_empty() {
                 if !project.website.is_empty() { fail std.Malformed { at: 0 } }
@@ -110,7 +111,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
         let entries = std.text.join(rows, ",")
         let sitemap = std.text.join(urls, "\n")
         std.sys.write_text("dist/sitemap.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n$sitemap\n</urlset>\n")?
-        let highlights = pulse_cards(projects, visible, history, baseline, today)
+        let highlights = pulse_cards(projects, visible)
         std.sys.write_text("dist/index.html", page.replace("/*PULSE_CARDS*/", highlights).replace("/*PROJECTS*/", entries))?
     }
 }
