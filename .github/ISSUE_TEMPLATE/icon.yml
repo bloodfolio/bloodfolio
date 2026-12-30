@@ -1,0 +1,31 @@
+name: Update a project icon
+description: Request an icon update for a project already listed on BloodFolio.
+title: "Icon update"
+body:
+  - type: markdown
+    attributes:
+      value: Use this form if your project is already listed. This issue is public.
+  - type: input
+    id: repo
+    attributes:
+      label: Listed repository
+      description: Paste the GitHub URL of the listed project.
+      placeholder: https://github.com/owner/project
+    validations:
+      required: true
+  - type: input
+    id: icon
+    attributes:
+      label: Icon link
+      description: Paste a link to the icon image, or to the file in the repository.
+      placeholder: https://github.com/owner/project/blob/main/assets/icon.svg
+    validations:
+      required: false
+  - type: input
+    id: initials
+    attributes:
+      label: Icon text
+      description: Optional short text to show if there is no image, such as initials.
+      placeholder: BF
+    validations:
+      required: false
