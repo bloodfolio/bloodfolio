@@ -53,7 +53,7 @@ Once listed, you can point the badge to `https://bloodfolio.com/#/OWNER/REPO` in
   (each at most 256 KiB), looking for a namespace and a function declaration in at least 200 characters.
   Submitted code is never executed. These checks cannot establish that a project builds.
 - **Publication:** A match produces a proposed change on a separate branch. A maintainer reviews
-  the project and merges a pull request before it appears in the directory. Unclear submissions
+  the project and merges the pull request opened by BloodFolio Bot before it appears in the directory. Unclear submissions
   stay open for review. If a closed submission needs another look, update and reopen the issue.
 
 The refresh checks the GitHub ID and public status of submitted projects. It skips moved, archived,
@@ -112,7 +112,8 @@ Embedded file previews may block GitHub artwork; a monogram appears when a logo 
 | `ui/*.js` | Browser controls, reviewed logo paths, charts and project details |
 | `scripts/prepare-page.mjs` | Validate output and set the script policy |
 
-Run `node scripts/discover.mjs` for a read-only discovery preview. GitHub Actions uses its built-in
-token for scheduled checks. See [Contributing](CONTRIBUTING.md) for tests and pull requests.
+Run `node scripts/discover.mjs` for a read-only discovery preview. The discovery and submission
+workflows use short-lived GitHub App tokens through OIDC. BloodFolio Bot opens pull requests;
+maintainers decide what to merge. See [Contributing](CONTRIBUTING.md) for tests and pull requests.
 
 [MIT license](LICENSE)

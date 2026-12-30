@@ -52,12 +52,13 @@ test('a single repository link is enough; GitHub topics take priority',async()=>
   assert.equal((await review(form,[],p=>p==='repos/Team/App'?{...info,description:'Command-line tool'}:get(p))).category,'Tools')
 })
 const issue = {number:42,body,state:'open'}
-async function simulate({text=body, conflict=false, edited=false,files=[]}={}) {
+async function simulate({text=body, conflict=false, edited=false,files=[],login}={}) {
   const writes = []
   const request = (path,...args)=>{
     if (args[0]==='-X') {
       if (args[1]==='PUT' && conflict) throw Error('Conflict')
       writes.push({path,args})
+      if (path.endsWith('/pulls')) return {html_url:'https://github.com/bloodfolio/bloodfolio/pull/99'}
     } else if (path.endsWith('/commits/main')) return {sha:'mainSHA'}
     else if (path.includes('/contents/listings?')) return files
     else if (path.includes('/contents/')) return {...blob('{}'),sha:'original'}
@@ -65,9 +66,15 @@ async function simulate({text=body, conflict=false, edited=false,files=[]}={}) {
     else if (path.endsWith('/42')) return {...issue,body:edited?'changed':text}
     else return get(path)
   }
-  await processIssue({...issue,body:text},'bloodfolio/bloodfolio',request)
+  await processIssue({...issue,body:text},'bloodfolio/bloodfolio',request,login)
   return writes
 }
+test('app opens a PR without approving or merging it',async()=>{
+  const writes = await simulate({login:'example[bot]'})
+  assert.deepEqual(writes.map(w=>w.path.split('/').pop()),['refs','team~app.json','pulls','comments'])
+  assert.ok(writes[2].args.includes('base=main'))
+  assert.match(writes[3].args.at(-1),/View pull request.*pull\/99/)
+})
 test('prepares a review branch and leaves the issue open with a PR link',async()=>{
   const writes = await simulate()
   assert.deepEqual(writes.map(w=>w.args[1]),['POST','PUT','POST'])
