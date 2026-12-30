@@ -60,6 +60,10 @@ const categories = ['All categories',...new Set([
 const categoryIndex = menu('#category',categories)
 const activity = ['All activity','Active','Recent','Quiet','Dormant','Archived']
 const activityIndex = menu('#activity',activity)
+const licenseName = value => value && value !== 'NOASSERTION' ? value : 'No license'
+const licenses = ['All licenses', ...new Set(entries.map(e => licenseName(e.project.license)).sort())]
+if (!licenses.includes('MIT')) licenses.push('MIT')
+const licenseIndex = menu('#license', licenses)
 const sortIndex = menu('#sort',['Latest commit','Most stars','Most issues','Most commits','Trending','Recently added'])
 let favorites = new Set()
 try { favorites = new Set(JSON.parse(localStorage.getItem('favorites') || '[]')) } catch {}

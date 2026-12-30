@@ -51,7 +51,7 @@ p{margin:0;max-width:540px;font-size:var(--size-17)}
 .component-card h3{margin:var(--space-12) 0 0;font-size:var(--size-16)}
 .component-card p{margin:var(--space-8) 0;font-size:var(--size-14)}
 .component-card a{margin-top:auto;color:var(--link);font-size:var(--size-13)}
-.component-card[hidden],.components-only :is(#activity,#sort,#saved,#views){display:none}
+.component-card[hidden],.components-only :is(#activity,#license,#sort,#saved,#views){display:none}
 @media(max-width:660px){.directory-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #pulse-feed{margin:0 0 var(--space-24);padding:var(--space-16);border:1px solid var(--border);border-radius:var(--radius-14);background:radial-gradient(ellipse at top left,var(--pulse-halo),transparent 64%),linear-gradient(140deg,var(--card-top),var(--card-bottom))}
 .pulse-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12)}

@@ -2,12 +2,13 @@ function render() {
  const term = $('#search').value.trim().toLowerCase()
  const category = categoryIndex()
  const state = activityIndex()
+ const license = licenseIndex()
  const kind = entryKind()
  const componentsOnly = kind==='components'
  $('form').classList.toggle('components-only',componentsOnly)
  let componentCount = 0
  for (const card of componentCards) {
-   const visible = (componentsOnly || (kind==='all' && !state && !onlySaved())) &&
+   const visible = (componentsOnly || (kind==='all' && !state && !license && !onlySaved())) &&
      (!category || card.dataset.category===categories[category]) &&
      `${card.textContent} ${card.querySelector('a').href}`.toLowerCase().includes(term)
    card.hidden = !visible
@@ -18,6 +19,7 @@ function render() {
     (kind==='all' || kind===source) && (!category || p.category === categories[category])
    && (!onlySaved() || favorites.has(p.repo))
    && (!state || status===activity[state])
+   && (!license || licenseName(p.license)===licenses[license])
     && `${p.repo} ${titleFor(p.repo)} ${p.description} ${p.category} ${p.license}`.toLowerCase().includes(term))
  const sort = sortIndex()
  const metrics = [p=>Date.parse(p.commit),p=>p.stars,p=>p.issues,total,
