@@ -12,6 +12,7 @@ query($owner:String!, $name:String!) {
     pullRequests(states:OPEN) { totalCount }
     issues(states:OPEN) { totalCount }
     latestRelease { tagName publishedAt }
+    releases(first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { tagName } }
     defaultBranchRef { target { ... on Commit { committedDate messageHeadline DAILY } } }
   }
 }
@@ -56,6 +57,22 @@ $rows = foreach ($repo in $projects.Keys) {
         continue
     }
     if (!$date) { throw "No default branch commit: $repo" }
+    $contributorsJson = gh api "repos/$repo/contributors?per_page=5" 2>$null
+    $contributors = if ($LASTEXITCODE -eq 0 -and $contributorsJson) {
+        ($contributorsJson | ConvertFrom-Json) | ForEach-Object { $_.login } | Where-Object { $_ -match '^[\w-]+$' }
+    }
+    $readme = ''
+    if (!$id) {
+        $readmeJson = gh api "repos/$repo/readme" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $readmeJson) {
+            $document = $readmeJson | ConvertFrom-Json
+            if ($document.encoding -eq 'base64' -and $document.size -le 65536) {
+                $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($document.content)).Trim()
+                $readme = $text.Substring(0, [Math]::Min(600, $text.Length))
+                if ($text.Length -gt 600) { $readme += '…' }
+            }
+        }
+    }
     $history[$today][$repo] ??= $r.stargazerCount
     [ordered]@{
         repo = $r.nameWithOwner
@@ -82,6 +99,9 @@ $rows = foreach ($repo in $projects.Keys) {
         published = if ($r.latestRelease.publishedAt) { ([DateTimeOffset]$r.latestRelease.publishedAt).ToString('o') } else { '' }
         days = [Math]::Max(0, ($now - [DateTimeOffset]$date).Days)
         archived = $r.isArchived
+        versions = @($r.releases.nodes | ForEach-Object { [string]$_.tagName })
+        contributors = @($contributors | Where-Object { $_ })
+        readme = $readme
     }
 }
 ConvertTo-Json -InputObject @($rows) -Depth 3 | Set-Content snapshot.json -Encoding utf8NoBOM

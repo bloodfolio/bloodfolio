@@ -17,7 +17,7 @@ function source(path) {
   return {...item(path.slice(6)),visibility:'public'}
 }
 
-test('preview filters existing, repeated, archived, untagged and pending repositories',async()=>{
+test('preview filters existing, repeated, archived and pending repositories, including untagged matches',async()=>{
   const items = [app,app,item(repo),item('a/listed'),item('a/pending'),{...item('a/old'),archived:true},
     {...item('a/fork'),fork:true},{...item('a/other'),topics:[]}]
   const request = (path,...args)=>{
@@ -28,7 +28,7 @@ test('preview filters existing, repeated, archived, untagged and pending reposit
     return source(path)
   }
   const queue = await discover(repo,{'A/Listed':'Tools'},request)
-  assert.deepEqual(queue.map(entry=>entry.title),['Project: Team/App'])
+  assert.deepEqual(queue.map(entry=>entry.title),['Project: Team/App','Project: a/other'])
   const closed = {...issue,...queue[0],state:'closed'}
   assert.deepEqual(await discover(repo,{},path=>path.startsWith('search/')?search([app]):[[closed]]),[])
 })

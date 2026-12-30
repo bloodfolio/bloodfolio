@@ -39,14 +39,17 @@ Copy this Markdown into your README. The badge links to the directory. The `bloo
 [![BloodFolio — Built with Blood](https://bloodfolio.com/badge.svg)](https://bloodfolio.com/)
 ```
 
-Once listed, you can point the badge to `https://bloodfolio.com/#/OWNER/REPO` instead.
+Each listing has a dedicated project page at `https://bloodfolio.com/projects/owner/repo/`.
+Copy its README badge to link directly to that page and display the latest observed GitHub star count.
+Old homepage links of the form `/#/owner/repo` still open the directory dialog.
 
 ## How review works
 
 - **Discovery:** The [hourly search](https://github.com/bloodfolio/bloodfolio/actions/workflows/discovery.yml)
   checks public, active, non-fork repositories. It skips listings, pending submissions and previously
-  closed discovery issues. Each run samples the 100 most recently updated matches and up to 100
-  from a rotating creation window. It checks up to 25 repositories with a manifest and proposes
+  closed discovery issues. Each run samples up to 50 results per search: the `blood` and `blood-lang`
+  topics, “written in Blood” in descriptions, and “Blood programming language” in READMEs
+  within a rotating creation window. It checks up to 25 repositories with a manifest and proposes
   up to three verified matches. Use the form if your project has a different layout or was missed.
 - **Source checks:** The bot looks for a repository description, a root `package.blood` with a name
   and Blood source in the root or `src/`. It reads up to three of the largest eligible source files
@@ -77,10 +80,15 @@ to inspect daily totals. Open a project for issues, pull requests, the latest re
 **Trending** compares net star changes against a shared snapshot up to seven UTC days ago.
 Projects without a baseline appear last. **New** lasts seven days after the first registry commit.
 Favorites and layout preferences stay in your browser.
+**Blood Pulse** brings together recent releases, newly listed projects, rising star counts and daily
+snapshots of the directory's aggregate stars. Project pages include release tags, contributor names
+when GitHub returns them, and a link to the README (with a plain-text excerpt on curated listings).
+
+For announcements from @Bloodfolio after a deployment, see [X announcements](docs/x-announcements.md).
 
 ## Local build
 
-Install Blood 0.0.26 with Clang, PowerShell 7, Node.js 22 or later, and an authenticated GitHub CLI.
+Install Blood 0.0.26 with Clang, PowerShell 7, Node.js 22 or later, Python 3 with Pillow, and an authenticated GitHub CLI.
 
 ```sh
 blood check
@@ -90,6 +98,7 @@ blood build -o target/core
 pwsh -File sync.ps1
 blood run
 node scripts/prepare-page.mjs
+python scripts/social-cards.py
 ```
 
 On Windows use `blood build -o target/core.exe`. Rebuild after changing Blood sources.
@@ -107,10 +116,10 @@ Embedded file previews may block GitHub artwork; a monogram appears when a logo 
 | `registry.blood`, `review.blood` | Read and validate listings, reject duplicates and classify candidates |
 | `scripts/discover.mjs`, `scripts/submission.mjs` | GitHub search, issue handling, source sampling and review branches |
 | `sync.ps1` | Fetch GitHub metadata and update daily star totals |
-| `main.blood` | Classify activity, calculate Trending from daily snapshots and generate the static page and assets |
+| `main.blood`, `project.blood` | Calculate activity and Trending, generate the directory, individual pages and sitemap |
 | `template.html`, `ui/tokens.css`, `styles.css` | Markup, design tokens and component styles |
 | `ui/*.js` | Browser controls, reviewed logo paths, charts and project details |
-| `scripts/prepare-page.mjs` | Validate output and set the script policy |
+| `scripts/prepare-page.mjs`, `scripts/social-cards.py` | Validate output, set the script policy and render badges and share images |
 
 Run `node scripts/discover.mjs` for a read-only discovery preview. The discovery and submission
 workflows use short-lived GitHub App tokens through OIDC. BloodFolio Bot opens pull requests;

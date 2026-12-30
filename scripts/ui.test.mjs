@@ -14,6 +14,7 @@ function checkPage() {
   }
   try {
     const count = JSON.parse(q('#data').textContent).length
+    check(q('#pulse-feed') && q('#pulse-history li') && q('a[href="resources.html"]'),'ecosystem navigation')
     check(document.querySelectorAll('article').length === count,'project count')
     check(q('h1') && document.documentElement.lang === 'en','language and heading')
     for (const button of document.querySelectorAll('button')) {
@@ -40,6 +41,7 @@ function checkPage() {
     check(q('.chart').getAttribute('aria-valuenow')==='1','keyboard chart')
     q('.project').click()
     check(q('dialog').open && q('#title').textContent,'project dialog')
+    check(q('dialog nav a[href^="projects/"]'),'project page link')
     check(q('footer a[href="terms.html"]') && q('footer a[href="terms.html#report"]'),'terms and reporting')
     const report = new URL(q('#report').href)
     check(report.searchParams.get('template')==='report.yml' &&

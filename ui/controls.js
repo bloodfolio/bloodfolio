@@ -49,17 +49,24 @@ let favorites = new Set()
 try { favorites = new Set(JSON.parse(localStorage.getItem('favorites') || '[]')) } catch {}
 const saved = $('#saved')
 const onlySaved = ()=>saved.getAttribute('aria-pressed')==='true'
-saved.onclick = ()=>{
- saved.setAttribute('aria-pressed',String(!onlySaved()))
- render()
-}
+ saved.onclick = ()=>{
+  saved.setAttribute('aria-pressed',String(!onlySaved()))
+  $('#favorites-link').setAttribute('aria-pressed',String(onlySaved()))
+  render()
+ }
+ $('#favorites-link').onclick = ()=>{
+  saved.click()
+  $('#search').focus()
+ }
+ $('#discover-link').onclick = ()=>{ if (onlySaved()) saved.click() }
 let noticeTimer
 function notify(text) {
  clearTimeout(noticeTimer)
  $('#notice').textContent = text
  noticeTimer = setTimeout(()=>$('#notice').textContent='',2500)
 }
-const projectLink = p => `https://bloodfolio.com/#/${p.repo}`
+const projectPath = p => `projects/${p.repo.toLowerCase()}/`
+const projectLink = p => `https://bloodfolio.com/${projectPath(p)}`
 async function copyLink(p) {
  const link = projectLink(p)
  try {

@@ -36,8 +36,8 @@ Manual submissions can still be reviewed. Removing a listing never changes the u
    Use English for interface text. Preserve keyboard navigation and reduced-motion support.
 3. Treat repository metadata as text. Keep it in the JSON data block and use `textContent` for display.
    Never execute submitted code or add third-party scripts to the generated page.
-4. Rebuild the [Blood executable](README.md#local-build) before testing. Run `blood check`, `blood lint`, `blood test`, `blood run`, `node scripts/prepare-page.mjs`,
-   `node --test scripts/core.test.mjs scripts/submission.test.mjs scripts/discover.test.mjs` and `node scripts/ui.test.mjs`.
+4. Follow the [local build](README.md#local-build), then run `node scripts/ui.test.mjs` and
+   `node --test scripts/core.test.mjs scripts/submission.test.mjs scripts/discover.test.mjs scripts/announce-x.test.mjs`.
    If changing artwork or listings, run `node scripts/links.mjs` as well.
 5. Open a pull request describing the change and checks. For interface changes, include narrow and wide
    screenshots. Keep unrelated registry edits in a separate pull request.
