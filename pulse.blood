@@ -1,50 +1,38 @@
 namespace bloodfolio
 
-priv fn star_chart(history: Map<str,Map<str,u64>>, repo: str, today: str) -> str {
-    let days: Vec<str> = []
-    for day in history.keys_view() {
-        if day <= today { days.push(day.clone()) }
-    }
-    days.sort()
-    let values: Vec<u64> = []
-    let labels: Vec<str> = []
-    for day in days {
-        let .Some(counts) = history.get_view(day) else { continue }
-        let .Some(stars) = counts.lookup(repo) else { continue }
-        values.push(stars)
-        labels.push("$day: $stars stars")
-    }
-    if values.len() < 2 { return "" }
-    let low = values[0]
-    let high = low
-    for stars in values {
-        if stars < low { low = stars }
-        if stars > high { high = stars }
-    }
-    let range = (high - low).to_f64()
-    let steps = values.len() - 1
-    let points: Vec<str> = []
-    let candles: Vec<str> = []
-    let previous = 0
-    for i in 0..values.len() {
-        let x = 8 + i * 304 / steps
-        let stars = values[i]
-        let y = if range == 0.0 { 31 } else { 54 - ((stars - low).to_f64() * 44.0 / range).to_u64() }
-        points.push("$x,$y")
-        if i > 0 {
-            let center = x - 152 / steps
-            let top = std.num.min(previous, y)
-            let height = std.num.max(2, std.num.max(previous, y) - top)
-            let tone = if stars > values[i - 1] { "rise" } else if stars < values[i - 1] { "fall" } else { "flat" }
-            let slot = center - 4
-            candles.push("<rect class=\"$tone\" x=\"$slot\" y=\"$top\" width=\"8\" height=\"$height\" rx=\"1\"/>")
+priv fn activity_card(projects: Vec<Project>, visible: Vec<u64>) -> str {
+    let active = Vec.filled<u64>(14, 0)
+    for index in visible {
+        let daily = projects[index].daily
+        for i in 0..daily.len() {
+            if daily[i] > 0 { active[i] += 1 }
         }
-        previous = y
     }
-    let line = std.text.join(points, " ")
-    let body = std.text.join(candles, "")
-    let label = html(std.text.join(labels, "; "))
-    "<svg class=\"pulse-candles\" viewBox=\"0 0 320 64\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"$label\"><polyline points=\"$line\"/>$body</svg>"
+    let bars: Vec<str> = []
+    let labels: Vec<str> = []
+    let scale = std.num.max(1, visible.len())
+    for i in 0..14 {
+        let count = active[i]
+        let x = 8 + i * 22
+        let height = if count == 0 { 1 } else { std.num.max(2, count * 52 / scale) }
+        let y = 57 - height
+        let ago = 13 - i
+        let day = if ago == 0 { "Today so far" } else if ago == 1 { "Yesterday" } else { "$ago days ago" }
+        let label = "$day: $count of $scale projects"
+        let tone = if ago == 0 { "partial" } else { "complete" }
+        bars.push("<rect class=\"$tone\" x=\"$x\" y=\"$y\" width=\"14\" height=\"$height\" rx=\"2\"><title>$label</title></rect>")
+        labels.push(label.clone())
+    }
+    let today = active[13]
+    let total = visible.len()
+    let chart = std.text.join(bars, "")
+    let summary = std.text.join(labels, "; ")
+    "<div class=\"pulse-card\" id=\"pulse-trending\">
+    <span class=\"pulse-card-label\">Projects with commits</span>
+    <b class=\"pulse-card-title\">$today of $total today</b>
+    <span class=\"pulse-card-value\">14-day UTC window · today in progress</span>
+    <svg class=\"pulse-activity\" viewBox=\"0 0 320 64\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"$summary\">$chart</svg>
+    </div>"
 }
 
 priv struct PulseCard {
@@ -53,63 +41,42 @@ priv struct PulseCard {
     metric: str
 }
 
-priv fn pulse_card(project: Project, card: PulseCard, plot: str) -> str {
+priv fn pulse_card(project: Project, card: PulseCard) -> str {
     let name = html(project.repo.split("/")[1])
     let path = project.repo.lower()
     "<a class=\"pulse-card\" id=\"${card.anchor}\" href=\"projects/$path/index.html\">
     <span class=\"pulse-card-label\">${card.label}</span><b class=\"pulse-card-title\">$name</b>
-    <span class=\"pulse-card-value\">${card.metric}</span>$plot</a>"
+    <span class=\"pulse-card-value\">${card.metric}</span></a>"
 }
 
-priv fn pulse_cards(projects: Vec<Project>, visible: Vec<u64>, history: Map<str,Map<str,u64>>, baseline: str, today: str) -> str {
+priv fn pulse_cards(projects: Vec<Project>, visible: Vec<u64>) -> str {
     let missing = projects.len()
-    let mover = missing
-    let gain = 0
-    let prior = history.lookup(baseline).unwrap_or(Map.new<str,u64>())
-    for i in visible {
-        let p = projects[i]
-        if p.archived || p.repo == "bloodfolio/bloodfolio" { continue }
-        let .Some(before) = prior.lookup(p.repo) else { continue }
-        let change = delta(p.stars, before)
-        if change > gain || (change == gain && gain > 0 && p.repo < projects[mover].repo) {
-            mover = i
-            gain = change
-        }
-    }
     let release = missing
     for i in visible {
         let p = projects[i]
-        if i == mover || p.archived || p.release.is_empty() || p.published.is_empty() || p.repo == "bloodfolio/bloodfolio" { continue }
+        if p.archived || p.release.is_empty() || p.published.is_empty() || p.repo == "bloodfolio/bloodfolio" { continue }
         if release == missing || p.published > projects[release].published ||
             (p.published == projects[release].published && p.repo < projects[release].repo) { release = i }
     }
     let fresh = missing
     for i in visible {
         let p = projects[i]
-        if i == mover || i == release || p.archived || p.added == 0 || p.repo == "bloodfolio/bloodfolio" { continue }
+        if i == release || p.archived || p.added == 0 || p.repo == "bloodfolio/bloodfolio" { continue }
         if fresh == missing || p.added > projects[fresh].added ||
             (p.added == projects[fresh].added && p.repo < projects[fresh].repo) { fresh = i }
     }
-    let cards: Vec<str> = []
-    if mover != missing {
-        let project = projects[mover]
-        let since = html(baseline)
-        let plot = star_chart(history, project.repo, today)
-        cards.push(pulse_card(project, PulseCard { anchor: "pulse-trending", label: "Biggest star gain",
-            metric: "+$gain stars <small>since $since</small>" }, plot))
-    }
+    let cards: Vec<str> = [activity_card(projects, visible)]
     if release != missing {
         let project = projects[release]
         let tag = html(project.release)
         let published = html(project.published.split("T")[0])
         cards.push(pulse_card(project, PulseCard { anchor: "pulse-releases", label: "Release spotlight",
-            metric: "$tag <small>$published</small>" }, ""))
+            metric: "$tag <small>$published</small>" }))
     }
     if fresh != missing {
         let project = projects[fresh]
         cards.push(pulse_card(project, PulseCard { anchor: "pulse-added", label: "From the latest listings",
-            metric: html(project.category) }, ""))
+            metric: html(project.category) }))
     }
-    if cards.is_empty() { return "<p>Highlights will appear as the directory grows.</p>" }
     std.text.join(cards, "")
 }

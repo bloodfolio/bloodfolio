@@ -33,9 +33,16 @@ function checkPage() {
       }
     }
     check(q('#pulse-feed') && q('.pulse-highlights') && q('a[href="resources.html"]'),'ecosystem navigation')
-    const highlights = [...document.querySelectorAll('.pulse-highlights .pulse-card')]
-    check(highlights.length<=3 && new Set(highlights.map(card=>card.href)).size===highlights.length,
+    const highlights = [...document.querySelectorAll('.pulse-highlights a.pulse-card')]
+    check(highlights.length<=2 && new Set(highlights.map(card=>card.href)).size===highlights.length,
       'Pulse features distinct projects')
+    const projects = JSON.parse(q('#data').textContent).map(row=>row.project)
+    const bars = [...document.querySelectorAll('.pulse-activity rect')]
+    check(bars.length===14 && bars.at(-1).classList.contains('partial'),'14 days with today marked as partial')
+    for (const [index,bar] of bars.entries()) {
+      const active = projects.filter(project=>project.daily[index]>0).length
+      check(bar.textContent.endsWith(`: ${active} of ${count} projects`),'Pulse counts repositories, not individual commits')
+    }
     check(document.querySelectorAll('article').length === count,'project count')
     check(q('h1') && document.documentElement.lang === 'en','language and heading')
     for (const button of document.querySelectorAll('button')) {
