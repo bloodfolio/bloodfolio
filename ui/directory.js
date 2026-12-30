@@ -48,8 +48,7 @@ function render() {
      drop.removeAttribute('id')
      drop.querySelector('defs').remove()
      icon.replaceChildren(drop)
-   } else if (logos[p.repo]) {
-     if (['anomalyco/bloodshot','R44VC0RP/bloom'].includes(p.repo)) icon.classList.add('wide')
+   } else {
      const image = new Image()
      image.alt = ''
      image.loading = 'lazy'
@@ -57,7 +56,12 @@ function render() {
      image.referrerPolicy = 'no-referrer'
      image.onerror = ()=>image.remove()
      image.onload = ()=>fallback.remove()
-     image.src = `https://raw.githubusercontent.com/${p.repo}/HEAD/${logos[p.repo]}`
+     if (logos[p.repo]) {
+       if (['anomalyco/bloodshot','R44VC0RP/bloom'].includes(p.repo)) icon.classList.add('wide')
+       image.src = `https://raw.githubusercontent.com/${p.repo}/HEAD/${logos[p.repo]}`
+     } else {
+       image.src = `https://avatars.githubusercontent.com/${p.repo.split('/')[0]}?size=96`
+     }
      icon.append(image)
    }
    find('b').textContent = title

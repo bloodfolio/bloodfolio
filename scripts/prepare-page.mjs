@@ -57,7 +57,7 @@ writeFileSync('dist/directory.json',JSON.stringify(directory))
 const hash = createHash('sha256').update(script).digest('base64')
 const policy = [
   "default-src 'none'", `script-src 'sha256-${hash}'`, "style-src 'unsafe-inline'",
-  'img-src data: https://raw.githubusercontent.com', 'connect-src https://bloodfolio.com/robots.txt',
+  'img-src data: https://raw.githubusercontent.com https://avatars.githubusercontent.com', 'connect-src https://bloodfolio.com/robots.txt',
   "base-uri 'none'", "form-action 'none'"
 ].join('; ')
 const tag = `<meta http-equiv="Content-Security-Policy" content="${policy}">`
