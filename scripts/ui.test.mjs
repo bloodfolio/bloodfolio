@@ -32,17 +32,10 @@ function checkPage() {
         check(getComputedStyle(element)[property]!==start,'animation changes '+property)
       }
     }
-    check(q('#pulse-feed') && q('#pulse-history li') && q('a[href="resources.html"]'),'ecosystem navigation')
-    for (const id of ['pulse-totals','pulse-releases','pulse-added','pulse-trending']) {
-      const control = q(`.pulse-switch button[aria-controls="${id}"]`)
-      control.click()
-      check(!q(`#${id}`).hidden && control.getAttribute('aria-pressed')==='true' &&
-        document.querySelectorAll('.pulse-panel:not([hidden])').length===1,'one Pulse panel visible')
-    }
-    const snapshots = JSON.parse(q('#history-data').textContent)
-    check(q('#pulse-chart').textContent.includes('stars'),'ecosystem star total')
-    check(q('#pulse-chart').querySelectorAll('svg rect').length===Math.max(0,snapshots.length-1),
-      'one ecosystem candle per pair of snapshots')
+    check(q('#pulse-feed') && q('.pulse-highlights') && q('a[href="resources.html"]'),'ecosystem navigation')
+    const highlights = [...document.querySelectorAll('.pulse-highlights .pulse-card')]
+    check(highlights.length<=3 && new Set(highlights.map(card=>card.href)).size===highlights.length,
+      'Pulse features distinct projects')
     check(document.querySelectorAll('article').length === count,'project count')
     check(q('h1') && document.documentElement.lang === 'en','language and heading')
     for (const button of document.querySelectorAll('button')) {
