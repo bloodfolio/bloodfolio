@@ -46,3 +46,18 @@
 @media(max-width:640px){.resources .resource-links{grid-template-columns:1fr}}
 
 .resources .install-grid,.resources .install-card,.resources pre{min-width:0;max-width:100%}
+.resources pre code span{white-space:nowrap}
+@media(max-width:860px){
+ .resources pre{white-space:pre-wrap}
+}
+@media(max-width:350px){
+ .resources .install-card{padding-left:var(--space-12);padding-right:var(--space-12)}
+ .resources pre{font-size:11px;padding-left:var(--space-8);padding-right:var(--space-8)}
+}
+
+.resources header nav a{white-space:nowrap}
+.resources header .submit{white-space:nowrap}
+@media(max-width:860px){
+ .resources header nav>a:first-child{display:none}
+ .resources header .submit{font-size:var(--size-12);padding:var(--space-9)}
+}
