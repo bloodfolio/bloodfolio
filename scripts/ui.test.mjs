@@ -39,6 +39,10 @@ function checkPage() {
       check(!q(`#${id}`).hidden && control.getAttribute('aria-pressed')==='true' &&
         document.querySelectorAll('.pulse-panel:not([hidden])').length===1,'one Pulse panel visible')
     }
+    const snapshots = JSON.parse(q('#history-data').textContent)
+    check(q('#pulse-chart').textContent.includes('stars'),'ecosystem star total')
+    check(q('#pulse-chart').querySelectorAll('svg rect').length===Math.max(0,snapshots.length-1),
+      'one ecosystem candle per pair of snapshots')
     check(document.querySelectorAll('article').length === count,'project count')
     check(q('h1') && document.documentElement.lang === 'en','language and heading')
     for (const button of document.querySelectorAll('button')) {

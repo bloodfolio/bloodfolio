@@ -88,7 +88,15 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound
             let previous = totals.lookup(project.repo).unwrap_or(project.stars)
             let change = delta(project.stars, previous)
             let encoded = if totals.contains(project.repo) { date } else { "\"\"" }
-            rows.push("{\"status\":\"$status\",\"baseline\":$encoded,\"change\":$change,\"project\":$data}")
+            let samples: Vec<str> = []
+            for day in history.keys_view() {
+                let .Some(counts) = history.get_view(day) else { continue }
+                let .Some(stars) = counts.lookup(project.repo) else { continue }
+                let key = std.json.encode(day).replace("<", "\\u003c")
+                samples.push("[$key,$stars]")
+            }
+            let series = std.text.join(samples, ",")
+            rows.push("{\"status\":\"$status\",\"baseline\":$encoded,\"change\":$change,\"samples\":[$series],\"project\":$data}")
             let path = "projects/${project.repo.lower()}"
             let url = "https://bloodfolio.com/$path/"
             std.sys.Fs.make_dir_all("dist/$path")?

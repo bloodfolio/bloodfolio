@@ -83,6 +83,7 @@ Favorites and layout preferences stay in your browser.
 **Blood Pulse** brings together recent releases, newly listed projects, rising star counts and daily
 snapshots of the directory's aggregate stars. Project pages include release tags, contributor names
 when GitHub returns them, and a link to the README (with a plain-text excerpt on curated listings).
+Pulse charts show the change between consecutive available UTC star snapshots, without intraday highs or lows.
 
 For announcements from @Bloodfolio after a deployment, see [X announcements](docs/x-announcements.md).
 
