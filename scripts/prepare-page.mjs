@@ -29,9 +29,11 @@ const rows = JSON.parse(data[1])
 assert.ok(rows.length > 0)
 const sitemap = readFileSync('dist/sitemap.xml','utf8')
 const directory = []
-for (const {project,baseline,change} of rows) {
+for (const {project,baseline,change,samples} of rows) {
   assert.match(baseline,/^(?:\d{4}-\d{2}-\d{2})?$/)
   assert.ok(Number.isSafeInteger(change))
+  assert.ok(Array.isArray(samples) && samples.every(([day,total])=>
+    /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isSafeInteger(total) && total>=0))
   if (!baseline) assert.equal(change,0)
   assert.match(project.repo,/^[a-z0-9-]+\/[a-z0-9_.-]+$/i)
   assert.equal(project.daily.length,14)
