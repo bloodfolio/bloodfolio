@@ -5,23 +5,35 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Resources · BloodFolio</title>
+<title>Install &amp; resources · BloodFolio</title>
 <meta name="description" content="Start building with Blood: official documentation, examples, community projects and release notes.">
 <link rel="canonical" href="https://bloodfolio.com/resources.html">
 <style>%%STYLES%%</style>
 </head>
-<body class="editorial">
-<header><a href="index.html">← BloodFolio</a><a href="index.html#pulse-feed">Blood Pulse</a></header>
+<body class="resources">
+<header>
+ <a class="brand" href="index.html"><strong><span id="drop" aria-hidden="true"><svg width="30" height="36" viewBox="0 0 30 36">
+  <defs><radialGradient id="ruby" cx="33%" cy="42%" r="68%"><stop stop-color="#ff8590"/><stop offset=".5" stop-color="#ff294d"/><stop offset=".87" stop-color="#bd0028"/><stop offset="1" stop-color="#ff4b60"/></radialGradient></defs>
+  <path fill="url(#ruby)" d="M15 1C11 10 1 15 1 22a14 14 0 0 0 28 0C29 15 19 10 15 1"/>
+  <path stroke="#ffcbce" stroke-linecap="round" stroke-width="1.6" fill="none" d="M6 18Q7 15 11 12"/>
+  <path stroke="#101012" stroke-linejoin="round" stroke-width="2.2" fill="none" d="M0 23h10l3-6 4 11 3-6h10"/>
+  </svg></span>BloodFolio</strong></a>
+ <nav><a href="https://github.com/bloodfolio/bloodfolio">GitHub ↗</a>
+ <a class="submit" href="https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml">+ Submit project</a></nav>
+</header>
 <main>
-<h1>Resources</h1>
-<p>Find the language, see it in use, and share what you build.</p>
-<h2 id="install">Install Blood</h2>
-<div class="install-links"><a href="https://blood-lang.org/">Visit blood-lang.org ↗</a><a href="https://github.com/anomalyco/blood">Official repository ↗</a></div>
-<div class="install-grid">
- <div class="install-card">
-  <h3>Quickstart · macOS and Linux</h3>
-  <p>Download the official installer, review it, then run it:</p>
-  <pre><code>curl -fsSL https://blood-lang.org/install.sh -o install-blood.sh
+<p class="eyebrow"><a href="index.html">← Directory</a></p>
+<h1>Install &amp; resources</h1>
+<p class="lead">Install Blood, check the supported platforms, and find the official and community guides.</p>
+<div class="install-links"><a class="submit" href="https://blood-lang.org/">Visit blood-lang.org ↗</a><a href="https://github.com/anomalyco/blood">Blood on GitHub ↗</a></div>
+
+<section class="resource-section" id="install">
+ <h2>Install Blood</h2>
+ <div class="install-grid">
+  <div class="install-card">
+   <h3>Quickstart · macOS and Linux</h3>
+   <p>Download the official installer, review it, then run it:</p>
+   <pre><code>curl -fsSL https://blood-lang.org/install.sh -o install-blood.sh
 sh install-blood.sh
 export PATH="$HOME/.blood/bin:$PATH"
 
@@ -29,38 +41,49 @@ blood new hello
 cd hello
 blood test
 blood run</code></pre>
-  <p><a href="https://github.com/anomalyco/blood#install">Full installation instructions ↗</a></p>
+   <p><a href="https://github.com/anomalyco/blood#install">Full installation instructions ↗</a></p>
+  </div>
+  <div class="install-card">
+   <h3>Supported platforms</h3>
+   <ul>
+    <li><b>macOS 15+</b> · Apple Silicon, Xcode Command Line Tools</li>
+    <li><b>Linux x86-64</b> · glibc 2.27+, Clang 16+, Haswell or Zen and newer</li>
+    <li><b>Linux arm64</b> · glibc 2.27+, Clang 16+, Graviton2 or Raspberry Pi 5 and newer</li>
+    <li><b>Windows 10/11 x86-64</b> · <a href="https://github.com/anomalyco/blood/blob/HEAD/docs/windows-bootstrap.md">experimental setup</a></li>
+   </ul>
+   <p>For older CPUs, see <code>BLOOD_CPU=generic</code>. WebAssembly builds require <code>wasm-ld</code>.</p>
+  </div>
  </div>
- <div class="install-card">
-  <h3>Supported platforms</h3>
-  <ul>
-   <li><b>macOS 15+</b> · Apple Silicon, Xcode Command Line Tools</li>
-   <li><b>Linux x86-64</b> · glibc 2.27+, Clang 16+, Haswell or Zen and newer</li>
-   <li><b>Linux arm64</b> · glibc 2.27+, Clang 16+, Graviton2 or Raspberry Pi 5 and newer</li>
-   <li><b>Windows 10/11 x86-64</b> · <a href="https://github.com/anomalyco/blood/blob/HEAD/docs/windows-bootstrap.md">experimental setup</a></li>
-  </ul>
-  <p>For older CPUs, see <code>BLOOD_CPU=generic</code>. WebAssembly builds require <code>wasm-ld</code>.</p>
+ <div class="install-card install-note">
+  <h3>Before you use Blood</h3>
+  <p>Blood is in early pre-alpha. Breaking changes are expected. Upstream documents known ownership checker gaps and advises against using its unaudited cryptography or TLS in production.</p>
+  <p><a href="https://github.com/anomalyco/blood/releases/latest">Latest upstream release: %%RELEASE%% ↗</a> · <a href="https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md">Upstream security notes ↗</a></p>
+  <p>On macOS and Linux, run <code>blood update</code> to install the latest release. See <code>blood guide upgrading</code> before migrating an existing project. On Windows, follow the bootstrap guide.</p>
  </div>
-</div>
-<div class="install-card install-note">
- <h3>Before you use Blood</h3>
- <p>Blood is in early pre-alpha. Breaking changes are expected. Upstream documents known ownership checker gaps and advises against using its unaudited cryptography or TLS in production.</p>
- <p><a href="https://github.com/anomalyco/blood/releases/latest">Latest upstream release: %%RELEASE%% ↗</a> · <a href="https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md">Upstream security notes ↗</a></p>
- <p>On macOS and Linux, run <code>blood update</code> to install the latest release. See <code>blood guide upgrading</code> before migrating an existing project. On Windows, follow the bootstrap guide.</p>
-</div>
-<h2>Explore the ecosystem</h2>
-<ul>
- <li><a href="index.html#directory">Browse projects on BloodFolio</a></li>
- <li><a href="https://github.com/topics/blood-lang">Find more projects on GitHub</a></li>
- <li><a href="https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml">Submit a project</a></li>
- <li><a href="https://x.com/Bloodfolio">Follow BloodFolio on X</a></li>
-</ul>
-<h2>Community indexes and guides</h2>
-<ul>
- <li>Awesome Blood lists from <a href="https://github.com/hashgraph-online/awesome-blood">Hashgraph Online</a>, <a href="https://github.com/build-on-blood/awesome-blood">Build on Blood</a> and <a href="https://github.com/neiii/awesome-blood">neiii</a></li>
- <li><a href="https://github.com/build-on-blood/blood-agents">Blood Agents</a> and <a href="https://github.com/build-on-blood/blood-skills">Blood Skills</a></li>
- <li><a href="https://github.com/build-on-blood/state-of-blood">State of Blood</a> and <a href="https://github.com/build-on-blood/ecosystem-watch">Ecosystem Watch</a></li>
-</ul>
+</section>
+
+<section class="resource-section">
+ <h2>Explore the ecosystem</h2>
+ <div class="resource-links">
+  <a href="index.html#directory">Browse projects on BloodFolio</a>
+  <a href="https://github.com/topics/blood-lang">Find more projects on GitHub ↗</a>
+  <a href="https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml">Submit a project ↗</a>
+  <a href="https://x.com/Bloodfolio">Follow BloodFolio on X ↗</a>
+ </div>
+</section>
+
+<section class="resource-section">
+ <h2>Community indexes and guides</h2>
+ <div class="resource-links">
+  <a href="https://github.com/hashgraph-online/awesome-blood">Awesome Blood · Hashgraph Online ↗</a>
+  <a href="https://github.com/build-on-blood/awesome-blood">Awesome Blood · Build on Blood ↗</a>
+  <a href="https://github.com/neiii/awesome-blood">Awesome Blood · neiii ↗</a>
+  <a href="https://github.com/build-on-blood/blood-agents">Blood Agents ↗</a>
+  <a href="https://github.com/build-on-blood/blood-skills">Blood Skills ↗</a>
+  <a href="https://github.com/build-on-blood/state-of-blood">State of Blood ↗</a>
+  <a href="https://github.com/build-on-blood/ecosystem-watch">Ecosystem Watch ↗</a>
+ </div>
+</section>
 </main>
 <footer><a href="terms.html">Terms of Use</a><a href="terms.html#report">Report abuse</a></footer>
 </body>
