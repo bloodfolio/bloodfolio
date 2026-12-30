@@ -14,6 +14,24 @@ function checkPage() {
   }
   try {
     const count = JSON.parse(q('#data').textContent).length
+    const logo = q('#drop')
+    const trace = q('.pulse-trace')
+    check(trace.getAttribute('d')===q('#wave').getAttribute('d'),'pulse follows the baseline')
+    const reduced = new URLSearchParams(location.search).has('reduce')
+    check(matchMedia('(prefers-reduced-motion: reduce)').matches===reduced,'motion preference is emulated')
+    if (reduced) {
+      check(!logo.getAnimations().length && getComputedStyle(trace).visibility==='hidden','reduced motion')
+    } else {
+      for (const [element,property] of [[logo,'transform'],[trace,'strokeDashoffset']]) {
+        const animation = element.getAnimations()[0]
+        check(animation,'animation started')
+        animation.pause()
+        animation.currentTime = 0
+        const start = getComputedStyle(element)[property]
+        animation.currentTime = animation.effect.getTiming().duration * .24
+        check(getComputedStyle(element)[property]!==start,'animation changes '+property)
+      }
+    }
     check(q('#pulse-feed') && q('#pulse-history li') && q('a[href="resources.html"]'),'ecosystem navigation')
     check(document.querySelectorAll('article').length === count,'project count')
     check(q('h1') && document.documentElement.lang === 'en','language and heading')
@@ -65,15 +83,16 @@ const dir = mkdtempSync(join(tmpdir(),'bloodfolio-'))
 try {
   const file = join(dir,'index.html')
   writeFileSync(file,testPage)
-  for (const width of [375,1280]) {
+  for (const [width,reduced] of [[375,false],[1280,false],[375,true]]) {
     const html = execFileSync(browser,[
       '--headless','--disable-gpu','--no-first-run','--no-default-browser-check',
-      '--blink-settings=imagesEnabled=false',`--user-data-dir=${join(dir,String(width))}`,
-      `--window-size=${width},900`,'--dump-dom',pathToFileURL(file).href
+      '--blink-settings=imagesEnabled=false',`--user-data-dir=${join(dir,`${width}-${reduced}`)}`,
+      ...(reduced?['--force-prefers-reduced-motion','--enable-blink-features=ForcePrefersReducedMotion']:[]),
+      `--window-size=${width},900`,'--dump-dom',pathToFileURL(file).href+(reduced?'?reduce':'')
     ],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']})
     const result = html.match(/<html[^>]*data-test="([^"]*)"/)?.[1]
     assert.equal(result,'passed',`${width}px: ${result || 'test script did not run'}`)
-    console.log(`UI checks passed at requested width ${width}`)
+    console.log(`UI checks passed at requested width ${width}${reduced?' with reduced motion':''}`)
   }
 } finally {
   rmSync(dir,{recursive:true,force:true,maxRetries:5})
