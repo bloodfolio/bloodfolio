@@ -3,14 +3,14 @@ on:
   issues:
     types: [opened, edited, reopened]
 permissions:
-  contents: write
-  issues: write
+  contents: read
+  id-token: write
 concurrency:
   group: submission-${{ github.event.issue.number }}
   cancel-in-progress: true
 jobs:
   review:
-    if: vars.PAUSE_SUBMISSIONS != 'true' && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Public GitHub repository')
+    if: vars.PAUSE_SUBMISSIONS != 'true' && github.actor != vars.BLOODFOLIO_BOT_LOGIN && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Public GitHub repository')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
@@ -18,6 +18,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/core
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+        id: bot
+        with:
+          client-id: ${{ vars.BLOODFOLIO_CLIENT_ID }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
       - run: node scripts/submission.mjs
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          APP_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]

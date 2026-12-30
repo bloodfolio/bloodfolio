@@ -47,7 +47,7 @@ export async function discover(repository, registry, request, publish = false) {
     if (issue.pull_request) continue
     const body = issue.body || ''
     const match = body.match(/^### Public GitHub repository\s+https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/?\s*$/im)
-    const automated = issue.user.login===bot && body.includes(marker)
+    const automated = (issue.user.login===bot || issue.user.login===process.env.APP_LOGIN) && body.includes(marker)
     if (match && (issue.state==='open' || automated)) seen.add(match[1].replace(/\.git$/i,'').toLowerCase())
     if (automated) {
       const id = body.split(marker)[1].split(' -->')[0]
@@ -85,7 +85,7 @@ export async function discover(repository, registry, request, publish = false) {
     console.log(`${publish?'Checking':'Preview'}: ${entry.title}`)
     if (!publish) continue
     const issue = entry.number ? entry : request(issues,'-X','POST','-f',`title=${entry.title}`,'-f',`body=${entry.body}`)
-    // Issues created by GITHUB_TOKEN do not trigger another Actions workflow.
+    // The submission workflow skips our own events; handle discovery here.
     await processIssue(issue,repository,request)
   }
   return queue

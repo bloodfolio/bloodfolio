@@ -4,8 +4,8 @@ on:
     - cron: '41 * * * *'
   workflow_dispatch:
 permissions:
-  contents: write
-  issues: write
+  contents: read
+  id-token: write
 concurrency:
   group: bloodfolio-discovery
   cancel-in-progress: false
@@ -20,6 +20,14 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/core
       - run: node --test scripts/discover.test.mjs
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+        id: bot
+        with:
+          client-id: ${{ vars.BLOODFOLIO_CLIENT_ID }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
       - run: node scripts/discover.mjs --publish
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          APP_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]

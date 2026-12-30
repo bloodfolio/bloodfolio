@@ -59,7 +59,7 @@ export function api(path, ...args) {
   return JSON.parse(execFileSync('gh', ['api', path, ...args], {encoding:'utf8', maxBuffer:64 * 1024 * 1024}))
 }
 
-export async function processIssue(issue, repository, request) {
+export async function processIssue(issue, repository, request, login=process.env.APP_LOGIN) {
   const base = `repos/${repository}`
   const url = `${base}/issues/${issue.number}`
   let result
@@ -85,19 +85,25 @@ export async function processIssue(issue, repository, request) {
         body:`Review https://github.com/${result.name} for the ${result.category} category.\n\nCloses #${issue.number}`
       })
       result.link = `https://github.com/${repository}/compare/main...${branch}?${query}`
+      if (login) {
+        const pr = request(`${base}/pulls`,'-X','POST','-f','base=main','-f',`head=${branch}`,
+          '-f',`title=${query.get('title')}`,'-f',`body=${query.get('body')}`)
+        result.pr = pr.html_url
+      }
     }
   } catch {
     result = manual('The GitHub check or directory update could not complete. Verify the repository and retry.')
   }
   const outcome = {
-    candidate:`Ready for review. [Create a pull request](${result.link}). A maintainer must merge it before publication.`,
+    candidate:result.pr ? `Ready for maintainer review. [View pull request](${result.pr}).` :
+      `Ready for review. [Create a pull request](${result.link}). A maintainer must merge it before publication.`,
     rejected:'Not added. Closing this submission.',
     manual:'Pending maintainer review. No automatic changes were made to the directory.'
   }
   const body = `${marker}\n### Submission check\n\n${result.message}\n\n${outcome[result.decision]}`
   const comments = `${url}/comments`
   const prior = request(comments, '--paginate', '--slurp').flat().find(c =>
-    c.user.login === 'github-actions[bot]' && c.body.startsWith(marker))
+    c.user.login === (login || 'github-actions[bot]') && c.body.startsWith(marker))
   if (prior?.body !== body) {
     request(prior ? `${base}/issues/comments/${prior.id}` : comments, '-X', prior ? 'PATCH' : 'POST', '-f', `body=${body}`)
   }
