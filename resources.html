@@ -15,26 +15,45 @@
 <main>
 <h1>Resources</h1>
 <p>Find the language, see it in use, and share what you build.</p>
-<h2>Start building</h2>
-<ul>
- <li><a href="https://blood-lang.org/">Official Blood site and documentation</a></li>
- <li><a href="https://github.com/anomalyco/blood/releases">Compiler downloads and release notes</a></li>
- <li><a href="https://github.com/anomalyco/blood#readme">Setup and examples from the Blood repository</a></li>
-</ul>
+<h2 id="install">Install Blood</h2>
+<div class="install-links"><a href="https://blood-lang.org/">Visit blood-lang.org ↗</a><a href="https://github.com/anomalyco/blood">Official repository ↗</a></div>
+<div class="install-grid">
+ <div class="install-card">
+  <h3>Quickstart · macOS and Linux</h3>
+  <p>Download the official installer, review it, then run it:</p>
+  <pre><code>curl -fsSL https://blood-lang.org/install.sh -o install-blood.sh
+sh install-blood.sh
+export PATH="$HOME/.blood/bin:$PATH"
+
+blood new hello
+cd hello
+blood test
+blood run</code></pre>
+  <p><a href="https://github.com/anomalyco/blood#install">Full installation instructions ↗</a></p>
+ </div>
+ <div class="install-card">
+  <h3>Supported platforms</h3>
+  <ul>
+   <li><b>macOS 15+</b> · Apple Silicon, Xcode Command Line Tools</li>
+   <li><b>Linux x86-64</b> · glibc 2.27+, Clang 16+, Haswell or Zen and newer</li>
+   <li><b>Linux arm64</b> · glibc 2.27+, Clang 16+, Graviton2 or Raspberry Pi 5 and newer</li>
+   <li><b>Windows 10/11 x86-64</b> · <a href="https://github.com/anomalyco/blood/blob/HEAD/docs/windows-bootstrap.md">experimental setup</a></li>
+  </ul>
+  <p>For older CPUs, see <code>BLOOD_CPU=generic</code>. WebAssembly builds require <code>wasm-ld</code>.</p>
+ </div>
+</div>
+<div class="install-card install-note">
+ <h3>Before you use Blood</h3>
+ <p>Blood is in early pre-alpha. Breaking changes are expected. Upstream documents known ownership checker gaps and advises against using its unaudited cryptography or TLS in production.</p>
+ <p><a href="https://github.com/anomalyco/blood/releases/latest">Latest upstream release: %%RELEASE%% ↗</a> · <a href="https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md">Upstream security notes ↗</a></p>
+ <p>On macOS and Linux, run <code>blood update</code> to install the latest release. See <code>blood guide upgrading</code> before migrating an existing project. On Windows, follow the bootstrap guide.</p>
+</div>
 <h2>Explore the ecosystem</h2>
 <ul>
  <li><a href="index.html#directory">Browse projects on BloodFolio</a></li>
  <li><a href="https://github.com/topics/blood-lang">Find more projects on GitHub</a></li>
  <li><a href="https://github.com/bloodfolio/bloodfolio/issues/new?template=project.yml">Submit a project</a></li>
  <li><a href="https://x.com/Bloodfolio">Follow BloodFolio on X</a></li>
-</ul>
-<h2>Inside the Blood repository</h2>
-<ul>
- <li><a href="https://github.com/anomalyco/blood/tree/dev/std">Standard library</a> and <a href="https://github.com/anomalyco/blood/tree/dev/pkg">first-party packages</a>, including <a href="https://github.com/anomalyco/blood/tree/dev/pkg/ui">native UI</a> and <a href="https://github.com/anomalyco/blood/tree/dev/pkg/verify">verification</a></li>
- <li><a href="https://github.com/anomalyco/blood/tree/dev/apps/bgrep">bgrep</a>, <a href="https://github.com/anomalyco/blood/tree/dev/apps/bfd">bfd</a> and <a href="https://github.com/anomalyco/blood/tree/dev/apps/bjq">bjq</a></li>
- <li><a href="https://github.com/anomalyco/blood/tree/dev/editors">Editor support</a>, <a href="https://github.com/anomalyco/tree-sitter-blood">Tree-sitter grammar</a> and <a href="https://github.com/anomalyco/blood/blob/dev/docs/guide/packages.md">package guide</a></li>
- <li><a href="https://github.com/anomalyco/blood/tree/dev/examples">Official examples</a>, <a href="https://github.com/anomalyco/blood/tree/dev/skills/blood">coding-agent skill</a> and <a href="https://github.com/anomalyco/blood/tree/dev/bench/wasm">WebAssembly benchmarks</a></li>
- <li><a href="https://github.com/anomalyco/hex/tree/blood">Hex built with Blood</a> (upstream development branch)</li>
 </ul>
 <h2>Community indexes and guides</h2>
 <ul>

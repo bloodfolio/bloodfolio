@@ -7,6 +7,8 @@ strong{display:flex;align-items:center;gap:var(--space-9);font-size:var(--size-2
 nav,footer,small{font:var(--size-14)/1.55 var(--mono)}
 nav{gap:var(--space-24)}
 .submit{background:var(--action);color:var(--on-action);padding:var(--space-10) var(--space-16);border-radius:var(--radius-7);font-weight:bold}
+.language-links{display:flex;gap:var(--space-8);flex-wrap:wrap;margin:var(--space-16) 0;font-size:var(--size-13)}
+.language-links a:not(.submit){padding:var(--space-10) var(--space-16);border:1px solid var(--border);border-radius:var(--radius-7);background:var(--surface)}
 section{padding:var(--space-46) 0 var(--space-40);position:relative}
 h1{font-size:var(--heading);letter-spacing:-.065em;line-height:1.08;margin:0 0 var(--space-14)}
 p,small,footer{color:var(--muted)}
@@ -35,6 +37,22 @@ p{margin:0;max-width:540px;font-size:var(--size-17)}
 .directory-nav{width:fit-content;max-width:100%;margin:0 0 var(--space-12);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-10);background:var(--surface)}
 .directory-nav a{display:grid;place-items:center;border-radius:var(--radius-7);color:var(--secondary);font:500 var(--size-13)/1.15 var(--sans);text-align:center;padding:var(--space-8) var(--space-12);min-height:40px}
 .directory-nav a:hover{background:var(--raised);color:var(--text);text-decoration:none}
+.directory-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4);margin-bottom:var(--space-8);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-10);background:var(--surface)}
+.directory-groups button{min-width:0;min-height:44px;padding:var(--space-8);border:0;border-radius:var(--radius-7);color:var(--secondary);background:none;text-align:left;font:500 var(--size-13)/1.2 var(--sans)}
+.directory-groups button:hover{background:var(--raised)}
+.directory-groups button[aria-pressed=true]{background:var(--selected);color:var(--link)}
+.directory-groups span{margin-left:var(--space-4);font-family:var(--mono);font-size:var(--size-12)}
+.entry-type{align-self:start;justify-self:start;display:inline-block;padding:var(--space-2) var(--space-6);border:1px solid var(--border-strong);border-radius:var(--radius-6);font:var(--size-11)/1.3 var(--mono);color:var(--secondary)}
+.entry-type.official{color:var(--link);background:var(--selected);border-color:var(--card-hover)}
+.project small .entry-type{margin-left:var(--space-6)}
+#components{margin-top:var(--space-24)}
+#components h2{margin:0 0 var(--space-4);font-size:var(--size-20)}
+.component-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-12);margin-top:var(--space-12)}
+.component-card h3{margin:var(--space-12) 0 0;font-size:var(--size-16)}
+.component-card p{margin:var(--space-8) 0;font-size:var(--size-14)}
+.component-card a{margin-top:auto;color:var(--link);font-size:var(--size-13)}
+.component-card[hidden],.components-only :is(#activity,#sort,#saved,#views){display:none}
+@media(max-width:660px){.directory-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #pulse-feed{margin:0 0 var(--space-24);padding:var(--space-16);border:1px solid var(--border);border-radius:var(--radius-14);background:radial-gradient(ellipse at top left,var(--pulse-halo),transparent 64%),linear-gradient(140deg,var(--card-top),var(--card-bottom))}
 .pulse-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12)}
 .pulse-heading h2{display:flex;align-items:center;gap:var(--space-8);font-size:var(--size-17);margin:0}
@@ -64,6 +82,7 @@ a.pulse-card:is(:hover,:focus-visible){border-color:var(--card-hover);background
 dialog h3{display:flex;align-items:center;gap:var(--space-12);font-size:var(--size-16);margin:var(--space-16) 0 var(--space-4)}
 #maintenance{margin-bottom:var(--space-12);color:var(--secondary)}
 form{display:grid;grid-template-columns:minmax(0,1fr) 164px 142px 164px auto auto;gap:var(--space-10);margin-bottom:var(--space-22)}
+form.components-only{grid-template-columns:minmax(0,1fr) minmax(164px,24%)}
 #saved,.metadata button{position:relative;display:grid;place-items:center;background:none;border:0;border-radius:var(--radius-7);width:34px;height:34px;color:var(--muted)}
 #saved{background:var(--surface);border:1px solid var(--border);width:46px;height:46px;border-radius:var(--radius-10)}
 #saved svg,.metadata button svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;fill:none}

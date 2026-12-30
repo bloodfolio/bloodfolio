@@ -1,0 +1,37 @@
+namespace bloodfolio
+
+priv fn official(repo: str) -> bool {
+    let repos: Vec<str> = ["anomalyco/blood", "anomalyco/bloodshot", "anomalyco/switchblade", "anomalyco/blood-web",
+        "anomalyco/blood-watch", "anomalyco/blood-benchmarks", "anomalyco/tree-sitter-blood"]
+    repos.contains(repo.lower())
+}
+
+priv fn official_components() -> str {
+    let catalog = [
+        ["Standard library", "Libraries", "blood/tree/dev/std", "Core data types, collections and system interfaces."],
+        ["First-party packages", "Libraries", "blood/tree/dev/pkg", "The package collection maintained alongside the compiler."],
+        ["Native UI", "Libraries", "blood/tree/dev/pkg/ui", "Native windows, controls and layouts from the Blood package collection."],
+        ["Verification", "Libraries", "blood/tree/dev/pkg/verify", "Upstream verification package and examples."],
+        ["bgrep", "Tools", "blood/tree/dev/apps/bgrep", "A source-search utility maintained in the main Blood repository."],
+        ["bfd", "Tools", "blood/tree/dev/apps/bfd", "A file discovery utility in the Blood tool suite."],
+        ["bjq", "Tools", "blood/tree/dev/apps/bjq", "A command-line tool for querying JSON."],
+        ["Editor support", "Tools", "blood/tree/dev/editors", "Integrations and setup notes for working with Blood in editors."],
+        ["Package guide", "Language", "blood/blob/dev/docs/guide/packages.md", "How to structure and work with Blood packages."],
+        ["Official examples", "Language", "blood/tree/dev/examples", "Runnable examples from the Blood source tree."],
+        ["Coding-agent skill", "Tools", "blood/tree/dev/skills/blood", "Upstream instructions for coding agents working with Blood."],
+        ["WebAssembly benchmarks", "Tools", "blood/tree/dev/bench/wasm", "Benchmarks for Blood's WebAssembly target."],
+        ["Hex · Blood branch", "Games", "hex/tree/blood", "The Blood implementation on the Hex development branch."]
+    ]
+    let cards: Vec<str> = []
+    for item in catalog {
+        let title = html(item[0])
+        let category = html(item[1])
+        let path = html(item[2])
+        let description = html(item[3])
+        cards.push("<article class=\"component-card\" data-category=\"$category\">
+        <span class=\"entry-type official\">Official component</span><h3>$title</h3>
+        <small>$category</small><p>$description</p>
+        <a href=\"https://github.com/anomalyco/$path\">View upstream source ↗</a></article>")
+    }
+    std.text.join(cards, "")
+}
