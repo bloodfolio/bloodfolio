@@ -69,6 +69,7 @@ The directory separates **Official repos**, **Community repos** and **Official c
 Components are first-party packages, examples, tools or branches. Their parent repository
 owns the GitHub metrics, so they do not add to project totals, Trending or activity charts.
 The [installation guide](https://bloodfolio.com/resources.html#install) links to official setup and caveats.
+The [AI agent guide](https://bloodfolio.com/resources.html#agents) collects the official Blood skill, an agent prompt, and upstream examples.
 
 | Label | Latest commit on the default branch |
 | --- | --- |

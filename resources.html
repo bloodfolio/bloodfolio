@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Install &amp; resources · BloodFolio</title>
-<meta name="description" content="Start building with Blood: official documentation, examples, community projects and release notes.">
+<meta name="description" content="Start building with Blood: official documentation, AI agent guides, examples, community projects and release notes.">
 <link rel="canonical" href="https://bloodfolio.com/resources.html">
 <style>%%STYLES%%</style>
 </head>
@@ -25,7 +25,7 @@
 <p class="eyebrow"><a href="index.html">← Directory</a></p>
 <h1>Install &amp; resources</h1>
 <p class="lead">Install Blood, check the supported platforms, and find the official and community guides.</p>
-<div class="install-links"><a class="submit" href="https://blood-lang.org/">Visit blood-lang.org ↗</a><a href="https://github.com/anomalyco/blood">Blood on GitHub ↗</a></div>
+<div class="install-links"><a class="submit" href="https://blood-lang.org/">Visit blood-lang.org ↗</a><a href="https://github.com/anomalyco/blood">Blood on GitHub ↗</a><a href="#agents">AI agent guide ↓</a></div>
 
 <section class="resource-section" id="install">
  <h2>Install Blood</h2>
@@ -59,6 +59,46 @@
   <p>Blood is in early pre-alpha. Breaking changes are expected. Upstream documents known ownership checker gaps and advises against using its unaudited cryptography or TLS in production.</p>
   <p><a href="https://github.com/anomalyco/blood/releases/latest">Latest upstream release: %%RELEASE%% ↗</a> · <a href="https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md">Upstream security notes ↗</a></p>
   <p>On macOS and Linux, run <code>blood update</code> to install the latest release. See <code>blood guide upgrading</code> before migrating an existing project. On Windows, follow the bootstrap guide.</p>
+ </div>
+</section>
+
+<section class="resource-section" id="agents" aria-labelledby="agents-heading">
+ <h2 id="agents-heading">Build with AI agents</h2>
+ <div class="install-grid">
+  <div class="install-card">
+   <h3>Official Blood skill</h3>
+   <p>Start here before asking a coding agent to write Blood. The upstream skill covers syntax, ownership, effects, reusable packages and verification.</p>
+   <p><a href="https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md">Read the official SKILL.md ↗</a> · <a href="https://raw.githubusercontent.com/anomalyco/blood/HEAD/skills/blood/SKILL.md">Plain text ↗</a></p>
+   <h3>Agent-ready prompt</h3>
+   <pre><code>Read https://blood-lang.org/llms.txt
+and the official skill linked there.
+Check the installed Blood version.
+Look for existing packages and APIs.
+Make the requested change, then run
+the relevant tests, check and lint.
+Report what you could not verify.
+Ask before installing anything.</code></pre>
+  </div>
+  <div class="install-card">
+   <h3>Agent workflow</h3>
+   <ul>
+    <li>Confirm the toolchain and use <code>blood guide</code> for version-specific guidance.</li>
+    <li>Find reusable code with <code>blood pkg search</code> and discover signatures with <code>blood map --sig</code>.</li>
+    <li>Run <code>blood test</code> as you edit; finish with <code>blood check</code> and <code>blood lint</code>. Build when shipping a binary.</li>
+   </ul>
+   <p>Match the skill to the project's compiler version. Blood is pre-alpha; don't assume older examples or APIs still work.</p>
+  </div>
+ </div>
+ <div class="install-card install-note">
+  <h3>Official guides and examples</h3>
+  <div class="resource-links">
+   <a href="https://blood-lang.org/llms.txt">Agent-readable documentation ↗</a>
+   <a href="https://github.com/anomalyco/blood/blob/HEAD/docs/style.md">Coding style and conventions ↗</a>
+   <a href="https://github.com/anomalyco/blood/blob/HEAD/skills/blood/examples/hello.blood">CLI example with tests ↗</a>
+   <a href="https://github.com/anomalyco/blood/blob/HEAD/skills/blood/examples/cli/main.blood">CLI argument parsing example ↗</a>
+   <a href="https://github.com/anomalyco/blood/blob/HEAD/examples/easyracer/README.md">Structured concurrency example ↗</a>
+   <a href="https://github.com/anomalyco/blood/blob/HEAD/examples/README.md">More upstream examples ↗</a>
+  </div>
  </div>
 </section>
 

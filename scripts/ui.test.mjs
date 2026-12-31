@@ -32,7 +32,7 @@ function checkPage() {
         check(getComputedStyle(element)[property]!==start,'animation changes '+property)
       }
     }
-    check(q('#pulse-feed') && q('.pulse-highlights') && q('a[href="resources.html#install"]'),'ecosystem navigation')
+    check(q('#pulse-feed') && q('.pulse-highlights') && q('a[href="resources.html#install"]') && q('a[href="resources.html#agents"]'),'ecosystem navigation')
     const highlights = [...document.querySelectorAll('.pulse-highlights a.pulse-card')]
     check(highlights.length<=2 && new Set(highlights.map(card=>card.href)).size===highlights.length,
       'Pulse features distinct projects')
