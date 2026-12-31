@@ -1,3 +1,5 @@
+[![BloodPkg](https://bloodpkg.org/badge/bloodfolio/bloodfolio.svg)](https://bloodpkg.org/pkg/bloodfolio/bloodfolio/)
+
 [![BloodFolio — Discover projects built with Blood](assets/banner.svg)](https://bloodfolio.com/)
 
 <p align="center">
