@@ -12,6 +12,9 @@ for (const asset of ['robots.txt','badge.svg']) {
 const page = readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
 const resources = readFileSync('dist/resources.html','utf8')
 assert.ok(resources.includes('id="install"') && !resources.includes('%%RELEASE%%') && !page.includes('/*COMPONENTS*/'))
+assert.ok(page.includes('href="resources.html#agents"') && resources.includes('id="agents"'))
+assert.ok(resources.includes('anomalyco/blood/blob/HEAD/skills/blood/SKILL.md') &&
+  resources.includes('https://blood-lang.org/llms.txt') && !/<script\b/i.test(resources))
 const image = readFileSync('assets/social.png')
 assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
 assert.equal(image.readUInt32BE(16),1200)
